@@ -101,8 +101,12 @@ npm run smoke
 
 ## Glama MCP 索引
 
-<!-- 提交至 https://glama.ai/mcp/servers 后替换为实际 Badge 与页面链接 -->
-可在 [Glama MCP Servers](https://glama.ai/mcp/servers) 查看本服务的工具清单、质量评分，或直接使用 [Glama MCP Inspector](https://glama.ai/mcp/inspector) 在线调试。
+[![chatapi-site/wechat-mcp MCP server](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp)
+
+可在 [Glama MCP Server 详情页](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp) 中：
+
+- 浏览全部可用 MCP 工具并查看质量与安全评分
+- 直接使用 [Glama MCP Inspector](https://glama.ai/mcp/inspector) 在线测试本服务
 
 ---
 

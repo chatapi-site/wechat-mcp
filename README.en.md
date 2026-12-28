@@ -99,11 +99,12 @@ Verifies stdio JSON-RPC handshake (`initialize`, `tools/list`, `ping`) without r
 
 ## Glama MCP Server Listing
 
-<!-- Replace with the exact Glama badge & listing URL after submitting on https://glama.ai/mcp/servers -->
-Explore this server on [Glama MCP Servers](https://glama.ai/mcp/servers), where you can:
+[![chatapi-site/wechat-mcp MCP server](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp)
 
-- browse available MCP tools and inspect quality checks
-- test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
+Explore this server on its [Glama MCP Server listing](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp), where you can:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
