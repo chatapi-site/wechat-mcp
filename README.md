@@ -7,23 +7,47 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org)
 [![ChatAPI WeChat MCP server](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp)
 
-面向微信的开源 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 服务端，基于 [ChatAPI](https://chatapi.site) 公开 REST API（`/v1/*`）实现。零第三方依赖，让 **Claude Desktop、Cursor、Windsurf、Cline** 以及自定义 AI Agent 通过标准 MCP stdio 协议直接收发微信消息、处理原图与文件、查询联系人与群聊，并管理实时 Webhook 事件。
+> **一句话看懂：让你的 AI 助手（Claude、ChatGPT、Cursor 等）直接帮你看微信、回微信、整理群消息、发图片和文件。**
+
+---
+
+## 这是什么？（非技术说明）
+
+平时跟 AI 聊天时，AI 看不到你的微信消息，也没办法替你发消息或传文件。
+
+接上 **ChatAPI WeChat MCP** 后，你就可以像跟私人助理说话一样，直接用自然语言让 AI 帮你处理微信里的日常事务，例如：
+
+- **自动总结群聊**：*“帮我看看今天哪个微信群未读消息最多，把重点整理成几条待办。”*
+- **快速发消息 / @同事**：*“在项目群里 @小王，提醒他下午三点准时开会。”*
+- **识别图片与文件**：*“帮我看看刚才朋友发来的那张截图写了什么，然后起草一段回复。”*
+- **随手传资料**：*“把刚才生成的周报直接发到我的微信文件传输助手。”*
+
+为了安全起见，在发消息给陌生人或撤回消息前，你可以让 AI 先给你看草稿、由你确认后再发送。
+
+### 普通用户怎么最快上手？
+
+- **不用装任何软件（推荐）**：在 **ChatGPT** 或 **Claude.ai** 的连接器（Connectors）设置里，直接填入地址 `https://chatapi.site/mcp`，按提示登录授权即可使用（已收录于 [Glama MCP Connectors](https://glama.ai/mcp/connectors/site.chatapi/chat-api-we-chat)）。
+- **在桌面端 / 编辑器里本地运行**：如果你使用 **Claude Desktop、Cursor、Windsurf、Cline** 或自己开发 AI Agent，直接按下方步骤运行本仓库的开源 MCP 服务端即可。
+
+---
 
 ## 目录
 
+- [这是什么？（非技术说明）](#这是什么非技术说明)
 - [核心特性](#核心特性)
-- [快速开始](#快速开始)
+- [快速开始（本地运行）](#快速开始本地运行)
 - [客户端配置示例](#客户端配置示例)
 - [环境变量](#环境变量)
 - [内置 MCP 工具与资源](#内置-mcp-工具与资源)
 - [Docker 运行](#docker-运行)
-- [零配置远程连接器（可选）](#零配置远程连接器可选)
 - [开发与测试](#开发与测试)
 - [安全提示](#安全提示)
 
 ---
 
 ## 核心特性
+
+本仓库是面向微信的开源 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 服务端，基于 [ChatAPI](https://chatapi.site) 公开 REST API（`/v1/*`）实现：
 
 - **原生 MCP 工具实现**：在本地完整实现 29 个微信 MCP 工具与 2 个实时 MCP 资源，附带严格 JSON Schema 校验与 MCP 工具注解（`readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`）。
 - **零外部依赖**：纯 Node.js（`>= 18`）ESM 实现，使用原生 `fetch`，无需安装庞大依赖树。
@@ -34,7 +58,7 @@
 
 ---
 
-## 快速开始
+## 快速开始（本地运行）
 
 ### 1. 获取 API Key
 
@@ -154,16 +178,6 @@ CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 ```bash
 docker build -t chatapi-wechat-mcp .
 docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_key" chatapi-wechat-mcp
-```
-
----
-
-## 零配置远程连接器（可选）
-
-如果使用 **Claude.ai、ChatGPT 或支持 OAuth 2.1 的远程 MCP 客户端**，不希望在本地运行 Node.js，也可直接连接 ChatAPI 官方托管远程 MCP 连接器（已收录于 [Glama MCP Connectors](https://glama.ai/mcp/connectors/site.chatapi/chat-api-we-chat)）：
-
-```text
-https://chatapi.site/mcp
 ```
 
 ---
