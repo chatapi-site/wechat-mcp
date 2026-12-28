@@ -1,36 +1,42 @@
-# ChatAPI WeChat MCP Server
+# ChatAPI 微信 MCP Server (`wechat-mcp`)
+
+<p align="center">
+  <strong>简体中文</strong> | <a href="README.en.md">English</a>
+</p>
 
 [![Website](https://img.shields.io/badge/Website-chatapi.site-10b981)](https://chatapi.site)
+[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20stdio-0ea5e9)](https://chatapi.site/mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Official **Model Context Protocol (MCP)** server for **WeChat** powered by [ChatAPI](https://chatapi.site).
+由 [ChatAPI](https://chatapi.site) 提供的官方 **微信 Model Context Protocol (MCP) Server**。
 
-Connect Claude Desktop, Cursor, Windsurf, Claude Code, or any MCP-compatible AI agent to your personal WeChat session — read and send messages, inspect group chats and contacts, fetch original images/files, manage HMAC webhooks, and wake up agents in real time via filtered MCP Events.
+将 **Claude Desktop、Cursor、Windsurf、Claude Code、ChatGPT** 或任何兼容 MCP 的 AI Agent 直接接入你的个人微信会话——支持读取与发送消息、群聊 `@提及`、引用回复、拉取原图与文件、查询通讯录与群成员、管理 HMAC Webhook，以及基于过滤规则的实时事件唤醒。
 
-> **Pay-as-you-go**: designed for personal AI assistants (~$5/month for 24/7 online availability) with zero monthly seat lock-in.
-
----
-
-## Features
-
-- **Two Ways to Connect**:
-  1. **Hosted Remote MCP (OAuth 2.1 — Zero Install)**: Point any Streamable HTTP MCP client directly to `https://chatapi.site/mcp`.
-  2. **Local stdio MCP (`npx` / Docker)**: Run `chatapi-wechat-mcp` locally with your `CHATAPI_API_KEY`.
-- **40 Production MCP Tools** covering:
-  - **Session & QR Login Lifecycle**: create isolated sessions, fetch QR code images, monitor status, graceful logout.
-  - **Messaging & Rich Content**: send text, group `@mentions`, quote replies, images, and files; recall sent messages; paginate & backfill chat history.
-  - **Contacts & Group Chats**: list recent conversations (with pinned status & unread counts), contacts, and group member rosters; mark conversations read.
-  - **HD Media & Attachments**: retrieve previews and full-resolution images/files/videos.
-  - **Real-Time Wake-Ups**: HMAC-signed Webhooks + SEP-3415 MCP Events with server-side filters (`conversation_ids`, `keywords_any`, `only_mentions_me`, `exclude_keywords`, `cooldown_seconds`).
-  - **Transparent Usage & Billing**: inspect balance, rates, and itemized ledger directly from your agent.
+> **按量计费（Pay-as-you-go）**：面向个人 AI 助手场景设计，24/7 在线约 **$5/月**，无按席位包月门槛，用多少付多少。
 
 ---
 
-## Quick Start
+## 核心特性
 
-### Option 1: Hosted Remote MCP (Recommended — OAuth 2.1)
+- **多种接入方式，按需选择**：
+  1. **托管远程 MCP（OAuth 2.1，零安装推荐）**：支持 Streamable HTTP 的客户端直接配置 `https://chatapi.site/mcp`，浏览器一键授权即用；
+  2. **本地 stdio MCP（`npx` 一键启动）**：通过 `npx -y github:chatapi-site/wechat-mcp` 本地桥接，适配仅支持 stdio 的桌面端；
+  3. **Docker 容器运行**：开箱即用的轻量级镜像，零宿主机依赖。
+- **40+ 生产级 MCP 工具**，覆盖完整消息与运维闭环：
+  - **会话与扫码登录**：创建隔离会话、获取登录二维码图片、实时监测登录状态、安全退出与清理；
+  - **消息收发与富媒体**：发送文本、群聊 `@成员`、引用回复、图片与文件；撤回已发消息；分页读取并按需同步聊天历史；
+  - **通讯录与群聊**：查看最近会话列表（含置顶状态与未读数）、联系人列表、群成员花名册，支持标记会话已读；
+  - **高清原图与附件**：获取图片缩略图及按需拉取原图/文件/视频下载链接；
+  - **实时事件唤醒**：支持 HMAC-SHA256 签名 Webhook 与 MCP 实时事件订阅，内置服务端过滤条件（`conversation_ids`、`keywords_any`、`only_mentions_me`、`exclude_keywords`、`cooldown_seconds`），避免无关群消息反复唤醒 Agent 浪费 Token；
+  - **透明用量与账单**：可直接在 Agent 内查询余额、费率与明细流水。
 
-For clients supporting Remote Streamable HTTP MCP + OAuth 2.1 (e.g., Claude, ChatGPT, Cursor, Claude Code):
+---
+
+## 快速开始
+
+### 方式一：托管远程 MCP（推荐，OAuth 2.1 免安装）
+
+适用于支持 Remote Streamable HTTP MCP + OAuth 2.1 的客户端（如 Claude、ChatGPT、Cursor、Claude Code 等）：
 
 ```json
 {
@@ -42,19 +48,19 @@ For clients supporting Remote Streamable HTTP MCP + OAuth 2.1 (e.g., Claude, Cha
 }
 ```
 
-Authorize once in your browser — no API key copy-pasting required.
+首次连接会自动跳转浏览器完成 OAuth 授权，无需手工粘贴 API Key。
 
-### Option 2: Local stdio MCP via `npx`
+### 方式二：本地 stdio MCP（`npx` 一键运行）
 
-1. Sign up at [chatapi.site](https://chatapi.site) and create an API key at `https://chatapi.site/keys`.
-2. Add to your MCP client config (`claude_desktop_config.json`, `.cursor/mcp.json`, etc.):
+1. 前往 [chatapi.site](https://chatapi.site) 注册并在 `https://chatapi.site/keys` 创建 API Key；
+2. 在客户端配置文件（`claude_desktop_config.json`、`.cursor/mcp.json` 等）中加入：
 
 ```json
 {
   "mcpServers": {
     "chatapi-wechat": {
       "command": "npx",
-      "args": ["-y", "chatapi-wechat-mcp"],
+      "args": ["-y", "github:chatapi-site/wechat-mcp"],
       "env": {
         "CHATAPI_API_KEY": "ck_live_your_api_key_here"
       }
@@ -63,7 +69,9 @@ Authorize once in your browser — no API key copy-pasting required.
 }
 ```
 
-### Option 3: Docker
+> 可选环境变量：`CHATAPI_MCP_URL`（默认 `https://chatapi.site/mcp`）。
+
+### 方式三：Docker 运行
 
 ```bash
 docker build -t chatapi-wechat-mcp .
@@ -72,20 +80,36 @@ docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_api_key_here" chatapi-wechat
 
 ---
 
-## Glama MCP Server Listing
+## 环境变量说明
 
-<!-- Replace <SERVER_ID> after registering on https://glama.ai/mcp/servers -->
-Explore this server on [Glama MCP Servers](https://glama.ai/mcp/servers), where you can:
-
-- browse all available MCP tools and check its quality score
-- test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
+| 变量名 | 必填 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `CHATAPI_API_KEY` | 本地 stdio 必填 | — | 在 `https://chatapi.site/keys` 生成的 `ck_live_...` 密钥 |
+| `CHATAPI_MCP_URL` | 否 | `https://chatapi.site/mcp` | 远程 ChatAPI MCP 服务端地址 |
 
 ---
 
-## Responsible Use Policy
+## 本地自检
 
-ChatAPI is built strictly for **personal AI assistants, authorized developer automation, and legitimate productivity workflows**. Automated cold outreach, spam, bulk unsolicited messaging, or account-farm abuse is strictly prohibited.
+```bash
+npm run smoke
+```
 
-## License
+无需填写真实 API Key 即可验证 stdio JSON-RPC 握手（`initialize` / `tools/list` / `ping`）是否正常。
 
-[MIT](LICENSE)
+---
+
+## Glama MCP 索引
+
+<!-- 提交至 https://glama.ai/mcp/servers 后替换为实际 Badge 与页面链接 -->
+可在 [Glama MCP Servers](https://glama.ai/mcp/servers) 查看本服务的工具清单、质量评分，或直接使用 [Glama MCP Inspector](https://glama.ai/mcp/inspector) 在线调试。
+
+---
+
+## 负责任使用声明
+
+ChatAPI 仅面向**个人 AI 助手、经授权的开发者自动化工作流及合规效率场景**。严禁用于垃圾群发、冷启动营销骚扰或批量养号滥用。
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
