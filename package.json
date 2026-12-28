@@ -1,0 +1,40 @@
+{
+  "name": "chatapi-wechat-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) server for WeChat via ChatAPI (chatapi.site) — read/send messages, HD media, contacts, groups, webhooks, and real-time event wake-ups.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "chatapi-wechat-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "wechat",
+    "weixin",
+    "ai-agent",
+    "claude",
+    "cursor",
+    "chatapi"
+  ],
+  "homepage": "https://chatapi.site",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chatapi-site/wechat-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chatapi-site/wechat-mcp/issues"
+  },
+  "scripts": {
+    "start": "node ./src/index.mjs",
+    "smoke": "node ./src/smoke-test.mjs"
+  }
+}
