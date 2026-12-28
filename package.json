@@ -9,6 +9,7 @@
   },
   "files": [
     "src",
+    "server.json",
     "README.md",
     "README.en.md",
     "LICENSE"
