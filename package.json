@@ -1,7 +1,7 @@
 {
   "name": "chatapi-wechat-mcp",
-  "version": "1.0.0",
-  "description": "Official Model Context Protocol (MCP) server for WeChat via ChatAPI (chatapi.site) — read/send messages, HD media, contacts, groups, webhooks, and real-time event wake-ups.",
+  "version": "1.1.0",
+  "description": "Open-source Model Context Protocol (MCP) server for WeChat built on the ChatAPI REST API — read/send messages, group @mentions, quote replies, HD media, contacts, and webhooks.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -36,6 +36,7 @@
   },
   "scripts": {
     "start": "node ./src/index.mjs",
+    "test": "node ./src/smoke-test.mjs",
     "smoke": "node ./src/smoke-test.mjs"
   }
 }

@@ -1,241 +1,29 @@
 #!/usr/bin/env node
 /**
- * ChatAPI WeChat MCP stdio bridge (`chatapi-wechat-mcp`).
+ * ChatAPI WeChat MCP Server (`chatapi-wechat-mcp`).
  *
- * Bridges local stdio MCP clients (Claude Desktop, Cursor, Windsurf, Cline,
- * Glama MCP Inspector, etc.) to the stateless ChatAPI Streamable HTTP MCP
- * endpoint (`https://chatapi.site/mcp`) using `CHATAPI_API_KEY`.
+ * Standalone Model Context Protocol (MCP) server over stdio that implements
+ * WeChat messaging, QR login lifecycle, contacts/conversations lookup, media
+ * transfer, and webhook tools directly against the ChatAPI REST API
+ * (`https://chatapi.site/v1/*`).
  *
- * Zero external dependencies — requires only Node.js >= 18.
+ * Zero external runtime dependencies — requires only Node.js >= 18.
  */
 
 import readline from 'node:readline';
+import { ChatApiClient, DEFAULT_API_BASE } from './client.mjs';
+import { RESOURCE_DEFINITIONS, callTool, listTools, readResource } from './tools.mjs';
 
-const SERVER_NAME = 'chatapi-wechat-mcp';
-const SERVER_VERSION = '1.0.0';
-const DEFAULT_MCP_URL = 'https://chatapi.site/mcp';
+export const SERVER_NAME = 'chatapi-wechat-mcp';
+export const SERVER_VERSION = '1.1.0';
 const SUPPORTED_PROTOCOL_VERSIONS = [
-  '2026-07-28',
   '2025-11-25',
   '2025-06-18',
   '2025-03-26',
 ];
 
 const SERVER_INSTRUCTIONS =
-  'ChatAPI provides cloud WeChat messaging, QR login lifecycle, contacts & conversations lookup, media handling, webhooks, and real-time MCP Events for personal AI assistants. Always respect user privacy and confirm before sending messages to unfamiliar contacts.';
-
-const OFFLINE_TOOL_CATALOG = [
-  {
-    name: 'list_accounts',
-    description: 'List all WeChat sessions in your ChatAPI workspace and their online/login state.',
-    inputSchema: { type: 'object', properties: {} },
-  },
-  {
-    name: 'get_account',
-    description: 'Get detailed status and profile metadata for a specific WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: { account_id: { type: 'string', description: 'ChatAPI account ID' } },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'create_account',
-    description: 'Create a new isolated cloud WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: { label: { type: 'string', description: 'Display label for the session' } },
-      required: ['label'],
-    },
-  },
-  {
-    name: 'start_qr_login',
-    description: 'Start QR code login flow for a WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: { account_id: { type: 'string' } },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'get_login_qr',
-    description: 'Retrieve the current login QR code image and login status for a WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: { account_id: { type: 'string' } },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'logout_account',
-    description: 'Gracefully log out an active WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: { account_id: { type: 'string' } },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'list_conversations',
-    description: 'List recent WeChat chats with pinned status, unread counts, and previews.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        refresh: { type: 'boolean', description: 'Force refresh from live session' },
-      },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'list_contacts',
-    description: 'List contacts and group chats for a WeChat session.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        refresh: { type: 'boolean' },
-      },
-      required: ['account_id'],
-    },
-  },
-  {
-    name: 'list_messages',
-    description: 'List messages in a conversation with cursor pagination (`before`, `limit`).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-        before: { type: 'string', description: 'Pagination cursor (ISO timestamp or message ID)' },
-        limit: { type: 'integer', minimum: 1, maximum: 200 },
-      },
-      required: ['account_id', 'conversation_id'],
-    },
-  },
-  {
-    name: 'send_text_message',
-    description: 'Send a text message (with optional group @mentions or quote reply) to a WeChat conversation.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-        text: { type: 'string' },
-        mentions: { type: 'array', items: { type: 'string' } },
-        reply_to_message_id: { type: 'string' },
-      },
-      required: ['account_id', 'conversation_id', 'text'],
-    },
-  },
-  {
-    name: 'send_image_message',
-    description: 'Send an image to a WeChat conversation using an uploaded media_id.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-        media_id: { type: 'string' },
-      },
-      required: ['account_id', 'conversation_id', 'media_id'],
-    },
-  },
-  {
-    name: 'send_file_message',
-    description: 'Send a file attachment to a WeChat conversation using an uploaded media_id.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-        media_id: { type: 'string' },
-        filename: { type: 'string' },
-      },
-      required: ['account_id', 'conversation_id', 'media_id'],
-    },
-  },
-  {
-    name: 'get_message_media',
-    description: 'Retrieve preview or full-resolution original media for an inbound/outbound message.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        message_id: { type: 'string' },
-        variant: { type: 'string', enum: ['preview', 'full'] },
-      },
-      required: ['account_id', 'message_id'],
-    },
-  },
-  {
-    name: 'get_conversation_members',
-    description: 'List members of a WeChat group chat (`@chatroom`).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-      },
-      required: ['account_id', 'conversation_id'],
-    },
-  },
-  {
-    name: 'sync_conversation_history',
-    description: 'Backfill recent message history for a specific conversation.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-        count: { type: 'integer', minimum: 1, maximum: 200 },
-      },
-      required: ['account_id', 'conversation_id'],
-    },
-  },
-  {
-    name: 'revoke_message',
-    description: 'Recall/revoke a recently sent outbound message (within 2 minutes).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        message_id: { type: 'string' },
-      },
-      required: ['account_id', 'message_id'],
-    },
-  },
-  {
-    name: 'mark_conversation_read',
-    description: 'Mark a WeChat conversation as read and clear its unread badge.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        account_id: { type: 'string' },
-        conversation_id: { type: 'string' },
-      },
-      required: ['account_id', 'conversation_id'],
-    },
-  },
-  {
-    name: 'upsert_webhook',
-    description: 'Create or update an HMAC-signed webhook subscription for real-time WeChat events.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        url: { type: 'string', format: 'uri' },
-        kinds: { type: 'array', items: { type: 'string' } },
-        account_ids: { type: 'array', items: { type: 'string' } },
-      },
-      required: ['url'],
-    },
-  },
-  {
-    name: 'get_wallet',
-    description: 'Check current pay-as-you-go wallet balance and low-balance threshold.',
-    inputSchema: { type: 'object', properties: {} },
-  },
-];
+  'ChatAPI WeChat MCP server provides WeChat messaging, QR login lifecycle, contacts & conversations lookup, media upload/download, and webhook management via the ChatAPI REST API. Always respect user privacy and confirm before sending messages to unfamiliar contacts.';
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
@@ -243,8 +31,8 @@ if (args.includes('--help') || args.includes('-h')) {
     `${SERVER_NAME} v${SERVER_VERSION}\n\n` +
       `Usage: CHATAPI_API_KEY=ck_live_... chatapi-wechat-mcp\n\n` +
       `Environment variables:\n` +
-      `  CHATAPI_API_KEY   API key created at https://chatapi.site/keys (required for live calls)\n` +
-      `  CHATAPI_MCP_URL   Override remote MCP endpoint (default: ${DEFAULT_MCP_URL})\n`,
+      `  CHATAPI_API_KEY   ChatAPI API key created at https://chatapi.site/keys (required for tool execution)\n` +
+      `  CHATAPI_API_BASE  Optional ChatAPI REST API base URL (default: ${DEFAULT_API_BASE})\n`,
   );
   process.exit(0);
 }
@@ -253,121 +41,107 @@ if (args.includes('--version') || args.includes('-v')) {
   process.exit(0);
 }
 
-const apiKey = (process.env.CHATAPI_API_KEY || '').trim();
-const mcpUrl = (process.env.CHATAPI_MCP_URL || DEFAULT_MCP_URL).trim();
+const client = new ChatApiClient({
+  apiKey: process.env.CHATAPI_API_KEY || '',
+  apiBase: process.env.CHATAPI_API_BASE || DEFAULT_API_BASE,
+  userAgent: `${SERVER_NAME}/${SERVER_VERSION}`,
+});
 
 function writeJson(obj) {
   process.stdout.write(`${JSON.stringify(obj)}\n`);
 }
 
-function handleOffline(msg) {
-  const { id, method, params } = msg;
-  if (id === undefined || id === null) {
-    return;
-  }
-  if (method === 'initialize') {
-    const requested = params?.protocolVersion;
-    const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
-      ? requested
-      : '2025-11-25';
-    writeJson({
-      jsonrpc: '2.0',
-      id,
-      result: {
-        protocolVersion,
-        capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
-        instructions: SERVER_INSTRUCTIONS,
-      },
-    });
-    return;
-  }
-  if (method === 'ping') {
-    writeJson({ jsonrpc: '2.0', id, result: {} });
-    return;
-  }
-  if (method === 'tools/list') {
-    writeJson({
-      jsonrpc: '2.0',
-      id,
-      result: { tools: OFFLINE_TOOL_CATALOG },
-    });
-    return;
-  }
-  if (method === 'tools/call') {
-    writeJson({
-      jsonrpc: '2.0',
-      id,
-      result: {
-        isError: true,
-        content: [
-          {
-            type: 'text',
-            text:
-              'CHATAPI_API_KEY is not configured. Get an API key at https://chatapi.site/keys ' +
-              '(or connect directly to https://chatapi.site/mcp via OAuth 2.1).',
-          },
-        ],
-      },
-    });
-    return;
-  }
-  writeJson({
-    jsonrpc: '2.0',
-    id,
-    error: { code: -32601, message: `Method not found: ${method}` },
-  });
+function jsonrpcOk(id, result) {
+  return { jsonrpc: '2.0', id, result };
 }
 
-async function forwardToRemote(msg) {
+function jsonrpcErr(id, code, message) {
+  return { jsonrpc: '2.0', id, error: { code, message } };
+}
+
+async function handleMessage(msg) {
+  if (!msg || typeof msg !== 'object') {
+    writeJson(jsonrpcErr(null, -32600, 'Invalid Request'));
+    return;
+  }
+
+  const { id, method, params } = msg;
+  const isNotification = id === undefined || id === null;
+
+  if (typeof method !== 'string' || !method.length) {
+    if (!isNotification) writeJson(jsonrpcErr(id, -32600, 'Invalid Request: missing method'));
+    return;
+  }
+
+  // Notifications require no response.
+  if (isNotification) {
+    return;
+  }
+
   try {
-    const resp = await fetch(mcpUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-        Authorization: `Bearer ${apiKey}`,
-        'User-Agent': `${SERVER_NAME}/${SERVER_VERSION}`,
-      },
-      body: JSON.stringify(msg),
-    });
-
-    if (resp.status === 202) {
-      return;
-    }
-
-    const text = await resp.text();
-    if (!resp.ok) {
-      if (msg.id !== undefined && msg.id !== null) {
-        writeJson({
-          jsonrpc: '2.0',
-          id: msg.id,
-          error: {
-            code: -32000,
-            message: `ChatAPI MCP upstream HTTP ${resp.status}: ${text.slice(0, 300)}`,
+    if (method === 'initialize') {
+      const requested = params?.protocolVersion;
+      const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+        ? requested
+        : '2025-11-25';
+      writeJson(
+        jsonrpcOk(id, {
+          protocolVersion,
+          capabilities: {
+            tools: { listChanged: false },
+            resources: { listChanged: false },
           },
-        });
+          serverInfo: {
+            name: SERVER_NAME,
+            version: SERVER_VERSION,
+          },
+          instructions: SERVER_INSTRUCTIONS,
+        }),
+      );
+      return;
+    }
+
+    if (method === 'ping') {
+      writeJson(jsonrpcOk(id, {}));
+      return;
+    }
+
+    if (method === 'tools/list') {
+      writeJson(jsonrpcOk(id, { tools: listTools() }));
+      return;
+    }
+
+    if (method === 'tools/call') {
+      const name = params?.name;
+      if (typeof name !== 'string' || !name.trim()) {
+        writeJson(jsonrpcErr(id, -32602, 'Invalid params: `name` is required'));
+        return;
       }
+      const result = await callTool(client, name.trim(), params?.arguments ?? {});
+      writeJson(jsonrpcOk(id, result));
       return;
     }
 
-    if (!text.trim()) {
+    if (method === 'resources/list') {
+      writeJson(jsonrpcOk(id, { resources: RESOURCE_DEFINITIONS }));
       return;
     }
 
-    const parsed = JSON.parse(text);
-    writeJson(parsed);
+    if (method === 'resources/read') {
+      const uri = params?.uri;
+      if (typeof uri !== 'string' || !uri.trim()) {
+        writeJson(jsonrpcErr(id, -32602, 'Invalid params: `uri` is required'));
+        return;
+      }
+      const res = await readResource(client, uri.trim());
+      writeJson(jsonrpcOk(id, res));
+      return;
+    }
+
+    writeJson(jsonrpcErr(id, -32601, `Method not found: ${method}`));
   } catch (err) {
-    if (msg.id !== undefined && msg.id !== null) {
-      writeJson({
-        jsonrpc: '2.0',
-        id: msg.id,
-        error: {
-          code: -32001,
-          message: `Failed connecting to ${mcpUrl}: ${err instanceof Error ? err.message : String(err)}`,
-        },
-      });
-    }
+    const message = err instanceof Error ? err.message : String(err);
+    writeJson(jsonrpcErr(id, -32603, message));
   }
 }
 
@@ -376,6 +150,8 @@ const rl = readline.createInterface({
   crlfDelay: Infinity,
 });
 
+// Process requests sequentially to preserve deterministic stdio framing.
+let chain = Promise.resolve();
 rl.on('line', (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
@@ -383,16 +159,8 @@ rl.on('line', (line) => {
   try {
     msg = JSON.parse(trimmed);
   } catch {
-    writeJson({
-      jsonrpc: '2.0',
-      id: null,
-      error: { code: -32700, message: 'Parse error: invalid JSON' },
-    });
+    writeJson(jsonrpcErr(null, -32700, 'Parse error: invalid JSON'));
     return;
   }
-  if (!apiKey) {
-    handleOffline(msg);
-  } else {
-    void forwardToRemote(msg);
-  }
+  chain = chain.then(() => handleMessage(msg));
 });
