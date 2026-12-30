@@ -9,6 +9,7 @@
 
 [官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs/mcp) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
 
+[![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%202025--11--25-blue.svg)](https://modelcontextprotocol.io)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org)

@@ -9,6 +9,7 @@ Cloud Streamable HTTP (`https://chatapi.site/mcp`) with OAuth 2.1 — works on *
 
 [Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs/mcp) · [Solution Comparison](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Step-by-Step Guide](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
 
+[![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%202025--11--25-blue.svg)](https://modelcontextprotocol.io)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org)

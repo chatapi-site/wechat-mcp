@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.chatapi-site/wechat-mcp",
   "title": "ChatAPI WeChat",
-  "description": "WeChat MCP server: read and send messages, group @mentions, HD media, contacts, and webhooks.",
-  "version": "1.2.0",
+  "description": "Personal WeChat MCP server across Windows, macOS, Linux, and mobile: read/send messages, group @mentions, HD media, contacts, and webhooks.",
+  "version": "1.2.1",
   "websiteUrl": "https://chatapi.site",
   "repository": {
     "url": "https://github.com/chatapi-site/wechat-mcp",
@@ -14,6 +14,25 @@
       "src": "https://chatapi.site/apple-touch-icon.png",
       "mimeType": "image/png",
       "sizes": ["180x180"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "chatapi-wechat-mcp",
+      "version": "1.2.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CHATAPI_API_KEY",
+          "description": "ChatAPI API key created at https://chatapi.site/keys",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        }
+      ]
     }
   ],
   "remotes": [
