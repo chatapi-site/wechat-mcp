@@ -3,7 +3,7 @@
   "name": "io.github.chatapi-site/wechat-mcp",
   "title": "ChatAPI WeChat",
   "description": "Personal WeChat MCP server: read/send messages, @mentions, HD media, contacts, and webhooks.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "websiteUrl": "https://chatapi.site",
   "repository": {
     "url": "https://github.com/chatapi-site/wechat-mcp",
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "chatapi-wechat-mcp",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "transport": {
         "type": "stdio"
       },

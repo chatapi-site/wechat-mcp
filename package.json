@@ -1,7 +1,7 @@
 {
   "name": "chatapi-wechat-mcp",
   "mcpName": "io.github.chatapi-site/wechat-mcp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Open-source Model Context Protocol (MCP) server & Claude Code plugin/skill for personal WeChat on Windows, macOS, Linux, and cloud agents — read/send messages, group @mentions, quote replies, HD media, contacts, and webhooks.",
   "license": "MIT",
   "type": "module",

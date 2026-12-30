@@ -23,7 +23,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "22"
-          registry-url: "https://registry.npmjs.org"
 
       - name: Run smoke tests
         run: npm test
@@ -39,6 +38,14 @@ jobs:
             echo "chatapi-wechat-mcp@${ver} is already published on npm; skipping npm publish."
           else
             npm publish --provenance --access public
+            echo "Waiting for chatapi-wechat-mcp@${ver} to appear on registry.npmjs.org..."
+            for i in $(seq 1 24); do
+              if curl --fail --silent --output /dev/null "https://registry.npmjs.org/chatapi-wechat-mcp/${ver}"; then
+                echo "Verified chatapi-wechat-mcp@${ver} is live on npm!"
+                break
+              fi
+              sleep 5
+            done
           fi
 
       - name: Install cosign
