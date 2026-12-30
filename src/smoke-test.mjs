@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
 const entry = path.join(__dirname, 'index.mjs');
+
+// 0. Manifest consistency & MCP Registry schema guardrails
+{
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  const srv = JSON.parse(fs.readFileSync(path.join(rootDir, 'server.json'), 'utf8'));
+  assert.ok(srv.description.length <= 100, `server.json description must be <= 100 chars, got ${srv.description.length}`);
+  assert.equal(srv.version, pkg.version, 'server.json version must match package.json');
+  assert.equal(pkg.mcpName, srv.name, 'package.json mcpName must match server.json name');
+  assert.equal(srv.packages?.[0]?.version, pkg.version, 'server.json npm package version must match package.json');
+}
 
 function runStdioSession(requests, env = {}) {
   return new Promise((resolve, reject) => {
