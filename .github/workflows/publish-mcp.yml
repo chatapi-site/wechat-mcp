@@ -1,4 +1,4 @@
-name: Publish to Official MCP Registry
+name: Publish to npm & Official MCP Registry
 
 on:
   push:
@@ -23,9 +23,23 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "22"
+          registry-url: "https://registry.npmjs.org"
 
       - name: Run smoke tests
         run: npm test
+
+      - name: Upgrade npm CLI for OIDC Trusted Publishing
+        run: npm install -g npm@latest && npm --version
+
+      - name: Publish to npm via OIDC Trusted Publisher (if version not yet published)
+        run: |
+          set -euo pipefail
+          ver="$(node -p 'require("./package.json").version')"
+          if npm view "chatapi-wechat-mcp@${ver}" version >/dev/null 2>&1; then
+            echo "chatapi-wechat-mcp@${ver} is already published on npm; skipping npm publish."
+          else
+            npm publish --provenance --access public
+          fi
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
