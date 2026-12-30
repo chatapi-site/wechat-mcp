@@ -1,205 +1,165 @@
-# ChatAPI WeChat MCP Server
+<div align="center">
+
+# ChatAPI WeChat MCP
 
 [简体中文](./README.md) | **English**
+
+Connect **personal WeChat** to Claude, ChatGPT, Cursor, Muse, and OpenClaw.<br>
+Cloud Streamable HTTP (`https://chatapi.site/mcp`) with OAuth 2.1 — works on **Windows, macOS, Linux, and mobile** without keeping a desktop WeChat window open or granting screen-recording permissions.
+
+[Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs/mcp) · [Solution Comparison](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Step-by-Step Guide](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%202025--11--25-blue.svg)](https://modelcontextprotocol.io)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org)
-[![ChatAPI WeChat MCP server](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp)
+[![Glama Connector](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chatapi-site-wechat-mcp-dee39fec/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chatapi-site-wechat-mcp-dee39fec)
 
+</div>
 
-> **In one sentence: Let your AI assistant (Claude, ChatGPT, Cursor, etc.) read your WeChat chats, summarize busy group threads, send replies, and share photos or files for you.**
-
----
-
-## What Is This? (In Plain English)
-
-Normally, your AI assistant can't see your WeChat messages or help you reply.
-
-Once you connect **ChatAPI WeChat MCP**, you can simply talk to your AI in everyday language — like talking to a personal assistant:
-
-- **Summarize noisy groups**: *"Check which WeChat group has the most unread messages today and give me a short list of action items."*
-- **Reply & @mention teammates**: *"Send a reminder in the Project group and @Alex that our meeting starts at 3 PM."*
-- **Read screenshots & attachments**: *"Look at the screenshot my friend just sent on WeChat and help me draft a reply."*
-- **Send files effortlessly**: *"Send this weekly report directly to my WeChat File Transfer Assistant."*
-
-You stay in control: you can ask your AI to draft messages and confirm with you before anything is sent.
-
-### Fastest Way to Get Started
-
-- **Zero setup (recommended for non-developers)**: In **ChatGPT** or **Claude.ai** under *Settings → Connectors*, add `https://chatapi.site/mcp` and sign in — no code or local installation needed (listed on [Glama MCP Connectors](https://glama.ai/mcp/connectors/site.chatapi/chat-api-we-chat)).
-- **Local desktop & developer setup**: If you use **Claude Desktop, Cursor, Windsurf, Cline**, or build custom AI agents, run this open-source MCP server locally using the steps below.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-dark.svg">
+  <img alt="ChatAPI WeChat Remote MCP workflow across Windows, macOS, Linux, and mobile: connect Claude, ChatGPT, Cursor, Muse, WorkBuddy, or OpenClaw to https://chatapi.site/mcp via OAuth 2.1 or local npx stdio, then triage unread chats with list_conversations without marking them read, fetch real message history with list_messages, inspect original images and PDFs with get_message_media, confirm drafts with the user, and send replies, group @mentions, files, or real-time webhooks." src="docs/assets/workflow-light.svg" width="100%">
+</picture>
 
 ---
 
-## Table of Contents
+## What It Does
 
-- [What Is This? (In Plain English)](#what-is-this-in-plain-english)
-- [Features](#features)
-- [Quick Start (Local Setup)](#quick-start-local-setup)
-- [Client Configuration](#client-configuration)
-- [Environment Variables](#environment-variables)
-- [MCP Tools & Resources](#mcp-tools--resources)
-- [Docker](#docker)
-- [Development & Testing](#development--testing)
-- [Security Notes](#security-notes)
+Most local WeChat automation tools rely on macOS-only screen OCR or an unlocked Windows desktop — the moment you close your laptop or switch to mobile, your agent loses access.
 
----
+**ChatAPI WeChat MCP** runs personal WeChat over standard remote MCP (`https://chatapi.site/mcp`). Point your AI client at the URL, sign in once via OAuth 2.1, and scan the QR code:
 
-## Features
-
-This repository is an open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for WeChat built directly on top of the [ChatAPI](https://chatapi.site) public REST API (`/v1/*`):
-
-- **Native MCP Tool Suite**: Implements 29 WeChat MCP tools and 2 live MCP resources directly in this repository, complete with strict JSON Schema validation and standard MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
-- **Zero External Dependencies**: Pure Node.js (`>= 18`) ESM using built-in `fetch` — small footprint, fast cold start, auditable source.
-- **Native Visual Blocks for QR Codes & Photos**: `start_qr_login`, `get_login_qr`, `refresh_login_qr`, and `get_message_media` return native MCP `image` content blocks so vision-capable models can inspect QR codes and images directly.
-- **Flexible Image & File Sending**: `send_image_message` and `send_file_message` accept either an uploaded `media_id` or inline `data_base64` (automatically uploading via `POST /v1/media` before sending).
-- **Rich Messaging & Group Support**: Cursor-paginated message history, history backfill sync, group member listing, group `@mentions` (including `notify@all`), quote replies, 2-minute message recall, and read-receipt sync.
-- **Webhook Lifecycle Tools**: Configure, inspect, test, and delete HMAC-SHA256 signed HTTPS webhooks straight from your MCP host.
+- **Triage unread chats & summarize groups**: *"Check which WeChat groups have the most unread messages today and pull out anything that needs my reply."* (Read-only — does not clear unread badges)
+- **Draft replies & group `@mentions`**: *"Draft a message in the project group @Alex about the 3 PM sync, and wait for my OK before sending."*
+- **Read original screenshots & send files**: *"Read the screenshot my client just sent, then send the finished PDF report to File Transfer."*
+- **Real-time webhooks**: Push incoming messages immediately to Dify, OpenClaw, or your own backend instead of polling.
 
 ---
 
-## Quick Start (Local Setup)
+## Quick Setup
 
-### 1. Get an API Key
+### Option 1: Let Your Agent Set It Up
 
-Create an API key (`ck_live_...`) at [chatapi.site/keys](https://chatapi.site/keys).
+<details open>
+<summary><b>Paste this prompt into Claude Code, Codex, Antigravity, or OpenClaw</b></summary>
 
-### 2. Run Locally
+```text
+Set up ChatAPI WeChat MCP (https://github.com/chatapi-site/wechat-mcp) for my current AI client:
+1. Detect whether I am using Claude Code, Codex, Antigravity, or another MCP host.
+2. Configure the remote Streamable HTTP endpoint https://chatapi.site/mcp (OAuth 2.1) and install the companion `wechat` workflow skill from https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md.
+3. If my client only supports local stdio MCP servers, configure the local `chatapi-wechat-mcp` stdio server from README.en.md instead.
+4. Tell me whether I need to reload this session and how to finish the one-time OAuth sign-in and QR login.
+```
+
+</details>
+
+### Option 2: CLI One-Liners
+
+```bash
+# Claude Code: install plugin (Remote MCP + safe `wechat` workflow skill)
+claude plugin install chatapi-wechat --marketplace chatapi-site/wechat-mcp
+
+# Claude Code: Remote MCP only
+claude mcp add --transport http chatapi-wechat https://chatapi.site/mcp
+
+# Codex: Remote MCP + `wechat` skill
+codex mcp add chatapi-wechat --url https://chatapi.site/mcp
+mkdir -p ~/.agents/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.agents/skills/wechat/SKILL.md
+
+# Antigravity (agy): Remote MCP + `wechat` skill
+agy mcp add --transport http chatapi-wechat https://chatapi.site/mcp
+mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.gemini/config/skills/wechat/SKILL.md
+```
+
+- **Web & mobile clients** (ChatGPT, Claude.ai, Muse, WorkBuddy, Cherry Studio, Dify): paste `https://chatapi.site/mcp` into your Connectors / MCP settings and complete OAuth 2.1 sign-in.
+
+<details>
+<summary><b>Option 3: Raw <code>mcpServers</code> JSON (Remote HTTP or Local stdio / npx)</b></summary>
+
+**Remote Streamable HTTP (Recommended — OAuth 2.1, zero local runtime)**
+
+```json
+{
+  "mcpServers": {
+    "chatapi-wechat": {
+      "type": "http",
+      "url": "https://chatapi.site/mcp"
+    }
+  }
+}
+```
+
+**Local stdio (for stdio-only hosts; create an API key at [chatapi.site/keys](https://chatapi.site/keys))**
+
+```json
+{
+  "mcpServers": {
+    "chatapi-wechat": {
+      "command": "npx",
+      "args": ["-y", "chatapi-wechat-mcp"],
+      "env": {
+        "CHATAPI_API_KEY": "ck_live_your_key"
+      }
+    }
+  }
+}
+```
+
+Or run directly from source (zero runtime dependencies, Node.js >= 18):
 
 ```bash
 git clone https://github.com/chatapi-site/wechat-mcp.git
 cd wechat-mcp
-
 CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 ```
 
----
-
-## Client Configuration
-
-### Claude Desktop (`claude_desktop_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "wechat": {
-      "command": "node",
-      "args": ["/path/to/wechat-mcp/src/index.mjs"],
-      "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
-      }
-    }
-  }
-}
-```
-
-### Cursor / Windsurf / Cline (`mcp.json`)
-
-```json
-{
-  "mcpServers": {
-    "wechat": {
-      "command": "node",
-      "args": ["/path/to/wechat-mcp/src/index.mjs"],
-      "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
-      }
-    }
-  }
-}
-```
+</details>
 
 ---
 
-## Environment Variables
+## Companion `wechat` Skill
+
+This repository ships [`plugins/chatapi-wechat/skills/wechat/SKILL.md`](./plugins/chatapi-wechat/skills/wechat/SKILL.md) to keep personal WeChat actions safe:
+
+1. **Read first, resolve exact IDs**: Calls `list_accounts`, `list_conversations`, and `list_contacts` before referencing any chat; never guesses IDs or clears unread counts unexpectedly.
+2. **Confirm before sending**: Shows the exact recipient/group, `@mentions`, and message body before calling `send_text_message`, `send_image_message`, `send_file_message`, or `revoke_message`.
+3. **Avoid duplicate replies**: Checks the latest messages before sending follow-ups so your agent never replies over something you already answered on your phone.
+
+---
+
+## Environment Variables (Local stdio Only)
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `CHATAPI_API_KEY` | For live tool calls | — | API key (`ck_live_...`) generated at [chatapi.site/keys](https://chatapi.site/keys). Without it, `initialize`, `tools/list`, and `resources/list` still work for schema inspection. |
-| `CHATAPI_API_BASE` | No | `https://chatapi.site` | Base URL for the ChatAPI REST API (useful for custom gateways or local mocks). |
+| `CHATAPI_API_KEY` | Yes (for tool calls) | — | API key (`ck_live_...`) created at [chatapi.site/keys](https://chatapi.site/keys). Offline `initialize` and `tools/list` work without it. |
+| `CHATAPI_API_BASE` | No | `https://chatapi.site` | Optional ChatAPI REST API base URL for custom gateways or local mocks. |
 
 ---
 
-## MCP Tools & Resources
+## Built-in Tools & Resources
 
-### Account Lifecycle & QR Login (10 tools)
+The open-source stdio package implements **29 core WeChat tools** and **2 live resources** with zero external dependencies (Node.js >= 18). The hosted endpoint `https://chatapi.site/mcp` is listed on the Official MCP Registry (`io.github.chatapi-site/wechat-mcp`), [Glama](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp), and [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp).
 
-| Tool | REST Endpoint | Description |
-| --- | --- | --- |
-| `list_accounts` | `GET /v1/accounts` | List all WeChat sessions and their online/login state |
-| `get_account` | `GET /v1/accounts/{id}` | Get profile details and stats for a specific session |
-| `create_account` | `POST /v1/accounts` | Create an isolated WeChat session and optionally start QR login |
-| `update_account_label` | `PATCH /v1/accounts/{id}` | Rename a session label |
-| `delete_account` | `DELETE /v1/accounts/{id}` | Stop and permanently remove a session |
-| `start_qr_login` | `POST /v1/accounts/{id}/login` | Start an offline session and return an inline login QR PNG |
-| `get_login_qr` | `GET /v1/accounts/{id}/login/qr` | Poll QR login status and retrieve the active QR PNG |
-| `refresh_login_qr` | `POST /v1/accounts/{id}/login/qr/refresh` | Refresh an expired login QR code |
-| `logout_account` | `POST /v1/accounts/{id}/logout` | Gracefully log out an active session |
-| `clean_account_cache` | `POST /v1/accounts/{id}/clean` | Clean caches and temporary files for an offline session |
-
-### Contacts, Conversations & Messaging (13 tools)
-
-| Tool | REST Endpoint | Description |
-| --- | --- | --- |
-| `list_contacts` | `GET /v1/accounts/{id}/contacts` | List or search contacts and group chats (`q`, `refresh`) |
-| `list_conversations` | `GET /v1/accounts/{id}/conversations` | List recent conversations with `unread_only` and `kind` filters |
-| `mark_conversation_read` | `POST /v1/accounts/{id}/conversations/{cid}/read` | Mark a conversation read and clear its unread badge |
-| `get_conversation_members` | `GET /v1/accounts/{id}/conversations/{cid}/members` | List members and room nicknames of a `@chatroom` group |
-| `sync_conversation_history` | `POST /v1/accounts/{id}/conversations/{cid}/history/sync` | Backfill older messages for a conversation |
-| `list_messages` | `GET /v1/accounts/{id}/messages` | Paginated message history (`conversation_id`, `before`, `direction`) |
-| `get_message_media` | `GET /v1/accounts/{id}/messages/{mid}/media` | Fetch message image/file media (images ≤ 2 MiB attached inline) |
-| `fetch_message_media` | `POST /v1/accounts/{id}/messages/{mid}/media/fetch` | Request on-demand full-resolution media download |
-| `send_text_message` | `POST /v1/accounts/{id}/messages` | Send text with optional group `@mentions` and `reply_to_message_id` |
-| `upload_media` | `POST /v1/media` | Upload base64 image/file bytes and get a `media_id` |
-| `send_image_message` | `POST /v1/accounts/{id}/messages` | Send an image via `media_id` or auto-uploaded inline `data_base64` |
-| `send_file_message` | `POST /v1/accounts/{id}/messages` | Send a file attachment via `media_id` or inline `data_base64` |
-| `revoke_message` | `POST /v1/accounts/{id}/messages/{mid}/revoke` | Recall a recently sent message (within 2 minutes) |
-
-### Webhooks Management (6 tools)
-
-| Tool | REST Endpoint | Description |
-| --- | --- | --- |
-| `list_webhooks` | `GET /v1/webhooks` | List configured HTTPS webhooks |
-| `get_webhook` | `GET /v1/webhooks/{id}` | Inspect a webhook configuration |
-| `upsert_webhook` | `PUT /v1/webhooks/{id}` | Create or update an HMAC-SHA256 signed webhook subscription |
-| `delete_webhook` | `DELETE /v1/webhooks/{id}` | Delete a webhook and its delivery logs |
-| `list_webhook_deliveries` | `GET /v1/webhooks/{id}/deliveries` | Inspect delivery attempts and HTTP statuses |
-| `test_webhook` | `POST /v1/webhooks/{id}/test` | Send a signed `webhook.test` probe event |
-
-### MCP Resources
-
-- `chatapi://accounts` — Live JSON snapshot of workspace WeChat sessions
-- `chatapi://webhooks` — Live JSON snapshot of configured webhooks
+- **Accounts & QR Login (10)**: `list_accounts`, `get_account`, `create_account`, `update_account_label`, `delete_account`, `start_qr_login`, `get_login_qr`, `refresh_login_qr`, `logout_account`, `clean_account_cache`
+- **Contacts, Conversations & Messaging (13)**: `list_contacts`, `list_conversations`, `mark_conversation_read`, `get_conversation_members`, `sync_conversation_history`, `list_messages`, `get_message_media`, `fetch_message_media`, `send_text_message`, `upload_media`, `send_image_message`, `send_file_message`, `revoke_message`
+- **Webhooks (6)**: `list_webhooks`, `get_webhook`, `upsert_webhook`, `delete_webhook`, `list_webhook_deliveries`, `test_webhook`
+- **Resources (2)**: `chatapi://accounts`, `chatapi://webhooks`
 
 ---
 
-## Docker
+## Docker & Testing
 
 ```bash
+# Docker stdio
 docker build -t chatapi-wechat-mcp .
 docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_key" chatapi-wechat-mcp
-```
 
----
-
-## Development & Testing
-
-```bash
+# End-to-end mock smoke tests
 npm test
 ```
 
-The built-in test suite (`src/smoke-test.mjs`) spins up a local mock ChatAPI `/v1` server to verify offline protocol inspection (`initialize`, `tools/list`, `resources/list`) alongside live REST execution (`list_accounts`, inline QR PNG rendering, `send_text_message` with mentions/quote reply, auto-uploaded `send_image_message`, `get_message_media`, and `resources/read`).
-
----
-
 ## Security Notes
 
-- Never commit `CHATAPI_API_KEY` to source control or embed it in browser bundles.
-- Require explicit human confirmation before allowing an autonomous agent to message unfamiliar contacts or recall messages.
-- Full REST API documentation: [chatapi.site/docs](https://chatapi.site/docs) and [OpenAPI 3.1 Spec](https://chatapi.site/openapi.json).
-
-## License
-
-[MIT](./LICENSE)
+- Keep `CHATAPI_API_KEY` out of source control and browser bundles.
+- Start with read-only workflows first, and keep confirmation enabled before sending messages or revoking messages in active chats.

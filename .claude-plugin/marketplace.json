@@ -1,0 +1,14 @@
+{
+  "name": "chatapi-wechat-marketplace",
+  "description": "Official ChatAPI WeChat MCP plugin marketplace — remote Streamable HTTP MCP server and safe personal WeChat workflow skill for Claude Code, Codex, Antigravity, Cursor, and OpenClaw on Windows, macOS, Linux, and mobile.",
+  "owner": {
+    "name": "ChatAPI"
+  },
+  "plugins": [
+    {
+      "name": "chatapi-wechat",
+      "source": "./plugins/chatapi-wechat",
+      "description": "Connect personal WeChat to AI agents over cloud Streamable HTTP (https://chatapi.site/mcp) with OAuth 2.1 or API key — works across Windows, macOS, Linux, and mobile without keeping a desktop WeChat window open. Includes 29+ WeChat tools (unread triage, group chat summaries, paginated history sync, lossless images and files, group @mentions, quote replies, QR login, and real-time webhooks) plus a read-first, confirm-before-sending workflow skill."
+    }
+  ]
+}

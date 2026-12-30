@@ -15,7 +15,7 @@ import { ChatApiClient, DEFAULT_API_BASE } from './client.mjs';
 import { RESOURCE_DEFINITIONS, callTool, listTools, readResource } from './tools.mjs';
 
 export const SERVER_NAME = 'chatapi-wechat-mcp';
-export const SERVER_VERSION = '1.1.0';
+export const SERVER_VERSION = '1.2.0';
 const SUPPORTED_PROTOCOL_VERSIONS = [
   '2025-11-25',
   '2025-06-18',

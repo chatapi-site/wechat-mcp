@@ -1,7 +1,7 @@
 {
   "name": "chatapi-wechat-mcp",
-  "version": "1.1.0",
-  "description": "Open-source Model Context Protocol (MCP) server for WeChat built on the ChatAPI REST API — read/send messages, group @mentions, quote replies, HD media, contacts, and webhooks.",
+  "version": "1.2.0",
+  "description": "Open-source Model Context Protocol (MCP) server & Claude Code plugin/skill for personal WeChat on Windows, macOS, Linux, and cloud agents — read/send messages, group @mentions, quote replies, HD media, contacts, and webhooks.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -9,6 +9,8 @@
   },
   "files": [
     "src",
+    "plugins",
+    "docs",
     "server.json",
     "README.md",
     "README.en.md",
@@ -19,12 +21,18 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "wechat",
+    "wechat-mcp",
     "weixin",
     "ai-agent",
     "claude",
+    "claude-code",
+    "claude-plugin",
+    "agent-skill",
     "cursor",
+    "openclaw",
     "chatapi"
   ],
   "homepage": "https://chatapi.site",

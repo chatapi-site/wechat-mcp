@@ -1,119 +1,134 @@
-# ChatAPI WeChat MCP Server
+<div align="center">
+
+# ChatAPI WeChat MCP
 
 **简体中文** | [English](./README.en.md)
+
+让 Claude、ChatGPT、Cursor、Muse、OpenClaw 等 AI 助手直接收发**个人微信**消息。<br>
+云端远程直连（`https://chatapi.site/mcp`），**Windows / macOS / Linux / 手机端通用**，不用本机开微信窗口，也不用给屏幕录制权限。
+
+[官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs/mcp) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%202025--11--25-blue.svg)](https://modelcontextprotocol.io)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org)
-[![ChatAPI WeChat MCP server](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chatapi-site/wechat-mcp)
+[![Glama Connector](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chatapi-site-wechat-mcp-dee39fec/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chatapi-site-wechat-mcp-dee39fec)
 
+</div>
 
-> **一句话看懂：让你的 AI 助手（Claude、ChatGPT、Cursor 等）直接帮你看微信、回微信、整理群消息、发图片和文件。**
-
----
-
-## 这是什么？（非技术说明）
-
-平时跟 AI 聊天时，AI 看不到你的微信消息，也没办法替你发消息或传文件。
-
-接上 **ChatAPI WeChat MCP** 后，你就可以像跟私人助理说话一样，直接用自然语言让 AI 帮你处理微信里的日常事务，例如：
-
-- **自动总结群聊**：*“帮我看看今天哪个微信群未读消息最多，把重点整理成几条待办。”*
-- **快速发消息 / @同事**：*“在项目群里 @小王，提醒他下午三点准时开会。”*
-- **识别图片与文件**：*“帮我看看刚才朋友发来的那张截图写了什么，然后起草一段回复。”*
-- **随手传资料**：*“把刚才生成的周报直接发到我的微信文件传输助手。”*
-
-为了安全起见，在发消息给陌生人或撤回消息前，你可以让 AI 先给你看草稿、由你确认后再发送。
-
-### 普通用户怎么最快上手？
-
-- **不用装任何软件（推荐）**：在 **ChatGPT** 或 **Claude.ai** 的连接器（Connectors）设置里，直接填入地址 `https://chatapi.site/mcp`，按提示登录授权即可使用（已收录于 [Glama MCP Connectors](https://glama.ai/mcp/connectors/site.chatapi/chat-api-we-chat)）。
-- **在桌面端 / 编辑器里本地运行**：如果你使用 **Claude Desktop、Cursor、Windsurf、Cline** 或自己开发 AI Agent，直接按下方步骤运行本仓库的开源 MCP 服务端即可。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-dark.svg">
+  <img alt="ChatAPI WeChat Remote MCP workflow across Windows, macOS, Linux, and mobile: connect Claude, ChatGPT, Cursor, Muse, WorkBuddy, or OpenClaw to https://chatapi.site/mcp via OAuth 2.1 or local npx stdio, then triage unread chats with list_conversations without marking them read, fetch real message history with list_messages, inspect original images and PDFs with get_message_media, confirm drafts with the user, and send replies, group @mentions, files, or real-time webhooks." src="docs/assets/workflow-light.svg" width="100%">
+</picture>
 
 ---
 
-## 目录
+## 这是什么？（大白话版）
 
-- [这是什么？（非技术说明）](#这是什么非技术说明)
-- [核心特性](#核心特性)
-- [快速开始（本地运行）](#快速开始本地运行)
-- [客户端配置示例](#客户端配置示例)
-- [环境变量](#环境变量)
-- [内置 MCP 工具与资源](#内置-mcp-工具与资源)
-- [Docker 运行](#docker-运行)
-- [开发与测试](#开发与测试)
-- [安全提示](#安全提示)
+平时跟 AI 聊天，它看不到你的微信，也没法帮你整理群消息或传文件。市面上常见的本地脚本/截屏 OCR 方案大多只支持 macOS 或必须本机常开微信、不能合盖锁屏。
 
----
+**ChatAPI WeChat MCP** 直接在云端跑标准远程 MCP，你只需要在自己的 AI 助手里填一个地址、点一下网页授权并扫码登录微信，就能直接用自然语言让 AI 帮你干这些事：
 
-## 核心特性
-
-本仓库是面向微信的开源 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 服务端，基于 [ChatAPI](https://chatapi.site) 公开 REST API（`/v1/*`）实现：
-
-- **原生 MCP 工具实现**：在本地完整实现 29 个微信 MCP 工具与 2 个实时 MCP 资源，附带严格 JSON Schema 校验与 MCP 工具注解（`readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`）。
-- **零外部依赖**：纯 Node.js（`>= 18`）ESM 实现，使用原生 `fetch`，无需安装庞大依赖树。
-- **原图与二维码原生视图**：`start_qr_login` / `get_login_qr` / `refresh_login_qr` 与 `get_message_media` 自动以 MCP 原生 `image` 内容块返回二维码与图片，方便支持视觉的模型直接查看。
-- **开箱即用的图片与文件发送**：`send_image_message` / `send_file_message` 同时支持已上传的 `media_id` 或内联 `data_base64`（自动先调用 `/v1/media` 上传再发送）。
-- **完整会话与群聊能力**：支持按游标分页拉取历史消息、同步会话历史、群聊成员查询、群聊 `@提及`（含 `@所有人` `notify@all`）、引用回复、2 分钟内撤回与已读同步。
-- **HMAC-SHA256 签名 Webhook 管理**：直接通过 MCP 工具创建、测试、排查和重放实时事件推送。
+- **查未读、总结群聊**：*“帮我看看今天哪些微信群未读最多，把需要我回复的列出来。”*（只读查看，不会把聊天悄悄标成已读）
+- **起草回复 / 群里 @ 人**：*“在项目群里 @小王 提醒下午三点开会，先给我看草稿，确认再发。”*
+- **看原图、收发文件**：*“看看刚才客户发来的那张截图写了什么，然后把生成的周报发到文件传输助手。”*
+- **实时推送（Webhook）**：新消息来了毫秒级推给 Dify、OpenClaw 或你自己的服务，不用死循环轮询。
 
 ---
 
-## 快速开始（本地运行）
+## 1 分钟接入
 
-### 1. 获取 API Key
+### 方式一：让你的 AI 自己帮你装（推荐）
 
-前往 [chatapi.site/keys](https://chatapi.site/keys) 注册并生成一个 `ck_live_...` API Key。
+<details open>
+<summary><b>复制下面这段话，直接丢给 Claude Code / Codex / Antigravity / OpenClaw</b></summary>
 
-### 2. 本地运行
+```text
+请帮我接入 ChatAPI WeChat MCP（https://github.com/chatapi-site/wechat-mcp）：
+1. 判断我当前使用的是 Claude Code、Codex、Antigravity 还是其他 MCP 客户端；
+2. 优先配置云端远程端点 https://chatapi.site/mcp（Streamable HTTP + OAuth 2.1），并同步安装仓库里的 wechat 工作流技能（plugins/chatapi-wechat/skills/wechat/SKILL.md）；
+3. 如果当前客户端只支持本地 stdio，再按 README 里的 npx / 本地方式配置；
+4. 配完告诉我是否需要重启当前会话，以及怎么完成一次 OAuth 登录和扫码。
+```
+
+</details>
+
+### 方式二：各客户端一行命令
+
+```bash
+# Claude Code：一键装插件（含远程 MCP + 安全操作 Skill）
+claude plugin install chatapi-wechat --marketplace chatapi-site/wechat-mcp
+
+# Claude Code：仅接入远程 MCP
+claude mcp add --transport http chatapi-wechat https://chatapi.site/mcp
+
+# Codex：接入远程 MCP + 安装 wechat Skill
+codex mcp add chatapi-wechat --url https://chatapi.site/mcp
+mkdir -p ~/.agents/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.agents/skills/wechat/SKILL.md
+
+# Antigravity (agy)：接入远程 MCP + 安装 wechat Skill
+agy mcp add --transport http chatapi-wechat https://chatapi.site/mcp
+mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.gemini/config/skills/wechat/SKILL.md
+```
+
+- **网页 / 手机端零代码客户端**（ChatGPT / Claude.ai / Muse / 腾讯 WorkBuddy / Cherry Studio / Dify）：在连接器设置里填入 `https://chatapi.site/mcp`，走一次浏览器 OAuth 2.1 登录就行。详细图文可以看 [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide)。
+
+<details>
+<summary><b>方式三：手动填 JSON（支持远程 HTTP 或本地 stdio / npx）</b></summary>
+
+**远程 Streamable HTTP（推荐，支持 OAuth 2.1，零本地依赖）**
+
+```json
+{
+  "mcpServers": {
+    "chatapi-wechat": {
+      "type": "http",
+      "url": "https://chatapi.site/mcp"
+    }
+  }
+}
+```
+
+**本地 stdio（适合只支持本地进程的客户端，需在 [chatapi.site/keys](https://chatapi.site/keys) 生成 API Key）**
+
+```json
+{
+  "mcpServers": {
+    "chatapi-wechat": {
+      "command": "npx",
+      "args": ["-y", "chatapi-wechat-mcp"],
+      "env": {
+        "CHATAPI_API_KEY": "ck_live_your_key"
+      }
+    }
+  }
+}
+```
+
+也可以直接克隆本仓库运行：
 
 ```bash
 git clone https://github.com/chatapi-site/wechat-mcp.git
 cd wechat-mcp
-
 CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 ```
 
----
-
-## 客户端配置示例
-
-### Claude Desktop (`claude_desktop_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "wechat": {
-      "command": "node",
-      "args": ["/path/to/wechat-mcp/src/index.mjs"],
-      "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
-      }
-    }
-  }
-}
-```
-
-### Cursor / Windsurf / Cline (`mcp.json`)
-
-```json
-{
-  "mcpServers": {
-    "wechat": {
-      "command": "node",
-      "args": ["/path/to/wechat-mcp/src/index.mjs"],
-      "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
-      }
-    }
-  }
-}
-```
+</details>
 
 ---
 
-## 环境变量
+## 为什么单独做了一个 `wechat` Skill？
+
+光有工具不够，个人微信一旦发错人就很尴尬。本仓库附带的 [`plugins/chatapi-wechat/skills/wechat/SKILL.md`](./plugins/chatapi-wechat/skills/wechat/SKILL.md) 给 AI 立了三条硬规矩：
+
+1. **先查再动**：先调 `list_accounts` / `list_conversations` / `list_contacts` 核对真实会话和人名，不瞎猜 ID，不顺手清未读红点。
+2. **外发必确认**：调 `send_text_message`、`send_image_message`、`send_file_message` 或 `revoke_message` 前，先给你看目标对象和完整正文，你点头了再发。
+3. **防重复回复**：代发前先瞄一眼最新聊天记录，确认你没自己在手机上回过，避免发重。
+
+---
+
+## 环境变量（仅本地 stdio 模式需要）
 
 | 变量名 | 是否必填 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -124,20 +139,22 @@ CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 
 ## 内置 MCP 工具与资源
 
+本地开源包实现 29 个核心工具与 2 个实时资源（零外部运行依赖，纯 Node.js >= 18）；云端远程端点 `https://chatapi.site/mcp` 提供完整工作区工具集（已收录于 Official MCP Registry `io.github.chatapi-site/wechat-mcp`、[Glama](https://glama.ai/mcp/connectors/io.github.chatapi-site/wechat-mcp) 与 [LobeHub](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)）。
+
 ### 会话与扫码登录（10 个工具）
 
 | 工具名 | 对应 REST 接口 | 说明 |
 | --- | --- | --- |
-| `list_accounts` | `GET /v1/accounts` | 列出所有微信会话及在线/登录状态 |
-| `get_account` | `GET /v1/accounts/{id}` | 查询单个微信会话详情与统计 |
-| `create_account` | `POST /v1/accounts` | 新建独立微信会话，默认立即触发扫码登录 |
-| `update_account_label` | `PATCH /v1/accounts/{id}` | 修改会话备注名称 |
-| `delete_account` | `DELETE /v1/accounts/{id}` | 停止并删除微信会话 |
-| `start_qr_login` | `POST /v1/accounts/{id}/login` | 启动离线会话并生成登录二维码（返回内联 PNG） |
+| `list_accounts` | `GET /v1/accounts` | 列出所有微信账号及在线/登录状态 |
+| `get_account` | `GET /v1/accounts/{id}` | 查询单个微信账号详情与统计 |
+| `create_account` | `POST /v1/accounts` | 新建独立微信实例，默认立即触发扫码登录 |
+| `update_account_label` | `PATCH /v1/accounts/{id}` | 修改账号备注名称 |
+| `delete_account` | `DELETE /v1/accounts/{id}` | 停止并删除微信实例 |
+| `start_qr_login` | `POST /v1/accounts/{id}/login` | 启动离线账号并生成登录二维码（返回内联 PNG） |
 | `get_login_qr` | `GET /v1/accounts/{id}/login/qr` | 查询当前登录状态并获取有效二维码 |
 | `refresh_login_qr` | `POST /v1/accounts/{id}/login/qr/refresh` | 刷新已过期的登录二维码 |
-| `logout_account` | `POST /v1/accounts/{id}/logout` | 安全退出当前在线微信会话 |
-| `clean_account_cache` | `POST /v1/accounts/{id}/clean` | 清理离线会话的临时缓存与日志 |
+| `logout_account` | `POST /v1/accounts/{id}/logout` | 安全退出当前在线微信 |
+| `clean_account_cache` | `POST /v1/accounts/{id}/clean` | 清理离线账号的临时缓存与日志 |
 
 ### 通讯录、会话与消息（13 个工具）
 
@@ -149,7 +166,7 @@ CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 | `get_conversation_members` | `GET /v1/accounts/{id}/conversations/{cid}/members` | 获取群聊成员列表与群昵称 |
 | `sync_conversation_history` | `POST /v1/accounts/{id}/conversations/{cid}/history/sync` | 同步指定会话的较早历史消息 |
 | `list_messages` | `GET /v1/accounts/{id}/messages` | 分页读取历史消息（`conversation_id` / `before` / `direction`） |
-| `get_message_media` | `GET /v1/accounts/{id}/messages/{mid}/media` | 下载消息原图或文件（≤ 2 MiB 图片自动附带内联视图） |
+| `get_message_media` | `GET /v1/accounts/{id}/messages/{mid}/media` | 下载消息原图或文件（<= 2 MiB 图片自动附带内联视图） |
 | `fetch_message_media` | `POST /v1/accounts/{id}/messages/{mid}/media/fetch` | 按需补拉原图、文件、视频或语音 |
 | `send_text_message` | `POST /v1/accounts/{id}/messages` | 发送文本消息（支持群 `@提及` 与 `reply_to_message_id` 引用回复） |
 | `upload_media` | `POST /v1/media` | 上传 Base64 图片/文件并返回 `media_id` |
@@ -170,36 +187,23 @@ CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 
 ### MCP 资源（Resources）
 
-- `chatapi://accounts` — 当前工作区微信会话列表（JSON）
+- `chatapi://accounts` — 当前工作区微信账号列表（JSON）
 - `chatapi://webhooks` — 当前工作区 Webhook 配置列表（JSON）
 
 ---
 
-## Docker 运行
+## Docker 运行与本地测试
 
 ```bash
+# Docker stdio
 docker build -t chatapi-wechat-mcp .
 docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_key" chatapi-wechat-mcp
-```
 
----
-
-## 开发与测试
-
-```bash
+# 运行内置 Mock 端到端测试
 npm test
 ```
 
-内置测试套件（`src/smoke-test.mjs`）会自动启动本地 Mock REST 服务，验证离线 `initialize` / `tools/list` / `resources/list` 协议握手，以及 `list_accounts`、`get_login_qr`（内联 PNG）、`send_text_message`（`@提及` + 引用回复）、`send_image_message`（自动媒体上传）、`get_message_media` 与 `resources/read` 的端到端流程。
-
----
-
 ## 安全提示
 
-- 请妥善保管 `CHATAPI_API_KEY`，切勿提交至版本控制或暴露在前端代码中。
-- 涉及向外部联系人发送消息或执行撤回操作时，建议在 AI 客户端中开启人工二次确认。
-- 更多公开 REST API 文档请访问 [chatapi.site/docs](https://chatapi.site/docs) 与 [OpenAPI 3.1 规范](https://chatapi.site/openapi.json)。
-
-## 开源协议
-
-[MIT](./LICENSE)
+- 请妥善保管 `CHATAPI_API_KEY`，不要提交进公开代码库。
+- 涉及向好友或群聊发送消息、撤回消息时，建议先用只读模式跑顺，再配合二次确认使用。

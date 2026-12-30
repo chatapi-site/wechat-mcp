@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-label="ChatAPI WeChat Remote MCP workflow diagram (dark mode)">
+  <defs>
+    <linearGradient id="bgD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#06221b"/>
+    </linearGradient>
+    <linearGradient id="emeraldD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <style>
+      .t-title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+      .t-sub { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+      .t-mono { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6ee7b7; }
+      .t-pill { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #a7f3d0; }
+      .t-step { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #f1f5f9; }
+      .t-desc { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+      .t-foot { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect width="960" height="340" rx="18" fill="url(#bgD)" stroke="#134e4a" stroke-width="1.5"/>
+
+  <!-- Left Card: AI Clients -->
+  <rect x="26" y="28" width="222" height="252" rx="14" fill="#111827" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="44" y="56" class="t-title">Your AI Assistant</text>
+  <text x="44" y="75" class="t-sub">Win · macOS · Linux · Mobile</text>
+
+  <g transform="translate(44, 92)">
+    <rect width="186" height="30" rx="8" fill="#1e293b"/>
+    <text x="12" y="19" class="t-desc" style="fill:#e2e8f0;font-weight:600">Claude Code / Desktop / Web</text>
+  </g>
+  <g transform="translate(44, 130)">
+    <rect width="186" height="30" rx="8" fill="#1e293b"/>
+    <text x="12" y="19" class="t-desc" style="fill:#e2e8f0;font-weight:600">ChatGPT · Muse · WorkBuddy</text>
+  </g>
+  <g transform="translate(44, 168)">
+    <rect width="186" height="30" rx="8" fill="#1e293b"/>
+    <text x="12" y="19" class="t-desc" style="fill:#e2e8f0;font-weight:600">Cursor · Codex · Antigravity</text>
+  </g>
+  <g transform="translate(44, 206)">
+    <rect width="186" height="30" rx="8" fill="#1e293b"/>
+    <text x="12" y="19" class="t-desc" style="fill:#e2e8f0;font-weight:600">OpenClaw · Dify · Cherry Studio</text>
+  </g>
+  <text x="44" y="262" class="t-foot">No local WeChat window needed</text>
+
+  <!-- Connector 1 -> 2 -->
+  <path d="M 248 154 L 316 154" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+  <circle r="4" fill="#34d399">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 248 154 L 316 154"/>
+  </circle>
+
+  <!-- Center Card: ChatAPI Cloud MCP -->
+  <rect x="322" y="28" width="234" height="252" rx="14" fill="#111827" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="322" y="28" width="234" height="44" rx="14" fill="url(#emeraldD)"/>
+  <rect x="322" y="56" width="234" height="16" fill="url(#emeraldD)"/>
+  <text x="340" y="56" class="t-title" style="fill:#ffffff">ChatAPI Cloud MCP</text>
+
+  <rect x="338" y="86" width="202" height="30" rx="8" fill="#064e3b" stroke="#059669"/>
+  <text x="350" y="105" class="t-mono">https://chatapi.site/mcp</text>
+
+  <g transform="translate(338, 128)">
+    <rect width="97" height="24" rx="12" fill="#064e3b"/>
+    <text x="15" y="16" class="t-pill">OAuth 2.1 DCR</text>
+    <rect x="105" width="97" height="24" rx="12" fill="#064e3b"/>
+    <text x="114" y="16" class="t-pill">Streamable HTTP</text>
+  </g>
+  <g transform="translate(338, 160)">
+    <rect width="97" height="24" rx="12" fill="#1e293b"/>
+    <text x="16" y="16" class="t-pill" style="fill:#cbd5e1">npx stdio CLI</text>
+    <rect x="105" width="97" height="24" rx="12" fill="#1e293b"/>
+    <text x="116" y="16" class="t-pill" style="fill:#cbd5e1">24/7 Cloud Run</text>
+  </g>
+
+  <text x="338" y="210" class="t-sub" style="fill:#f1f5f9;font-weight:600">Personal WeChat · QR Login</text>
+  <text x="338" y="229" class="t-desc">• Isolated session, zero password</text>
+  <text x="338" y="247" class="t-desc">• Real messages, HD media, @mentions</text>
+  <text x="338" y="265" class="t-desc">• Instant HMAC webhooks</text>
+
+  <!-- Connector 2 -> 3 -->
+  <path d="M 556 154 L 618 154" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+  <circle r="4" fill="#34d399">
+    <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M 556 154 L 618 154"/>
+  </circle>
+
+  <!-- Right Card: 5-Step Safe Workflow -->
+  <rect x="624" y="28" width="310" height="252" rx="14" fill="#111827" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="642" y="56" class="t-title">One Task in 5 Safe Tool Calls</text>
+
+  <g transform="translate(642, 72)">
+    <rect width="274" height="34" rx="8" fill="#1e293b" stroke="#334155">
+      <animate attributeName="stroke" values="#34d399;#334155;#334155;#334155;#334155;#34d399" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#064e3b;#1e293b;#1e293b;#1e293b;#1e293b;#064e3b" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="10" y="15" class="t-step">1. list_conversations(unread_only)</text>
+    <text x="10" y="29" class="t-desc">Triage unread chats without marking read</text>
+  </g>
+
+  <g transform="translate(642, 112)">
+    <rect width="274" height="34" rx="8" fill="#1e293b" stroke="#334155">
+      <animate attributeName="stroke" values="#334155;#34d399;#334155;#334155;#334155;#334155" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#1e293b;#064e3b;#1e293b;#1e293b;#1e293b;#1e293b" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="10" y="15" class="t-step">2. list_messages(limit=30)</text>
+    <text x="10" y="29" class="t-desc">Read real group threads, senders &amp; timestamps</text>
+  </g>
+
+  <g transform="translate(642, 152)">
+    <rect width="274" height="34" rx="8" fill="#1e293b" stroke="#334155">
+      <animate attributeName="stroke" values="#334155;#334155;#34d399;#334155;#334155;#334155" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#1e293b;#1e293b;#064e3b;#1e293b;#1e293b;#1e293b" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="10" y="15" class="t-step">3. get_message_media</text>
+    <text x="10" y="29" class="t-desc">Inspect original screenshots, PDFs &amp; files</text>
+  </g>
+
+  <g transform="translate(642, 192)">
+    <rect width="274" height="34" rx="8" fill="#1e293b" stroke="#334155">
+      <animate attributeName="stroke" values="#334155;#334155;#334155;#34d399;#334155;#334155" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#1e293b;#1e293b;#1e293b;#064e3b;#1e293b;#1e293b" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="10" y="15" class="t-step">4. Draft Reply &amp; Human Confirm</text>
+    <text x="10" y="29" class="t-desc">Review target + text before sending anything</text>
+  </g>
+
+  <g transform="translate(642, 232)">
+    <rect width="274" height="34" rx="8" fill="#1e293b" stroke="#334155">
+      <animate attributeName="stroke" values="#334155;#334155;#334155;#334155;#34d399;#334155" dur="10s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#1e293b;#1e293b;#1e293b;#1e293b;#064e3b;#1e293b" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="10" y="15" class="t-step">5. send_text_message / Webhook</text>
+    <text x="10" y="29" class="t-desc">Quote reply, @mention, send files &amp; push events</text>
+  </g>
+
+  <!-- Footer bar -->
+  <text x="480" y="314" text-anchor="middle" class="t-foot">Official MCP Registry: io.github.chatapi-site/wechat-mcp  ·  Glama Grade A  ·  LobeHub Verified  ·  MIT Open-Source Client &amp; Skill</text>
+</svg>
