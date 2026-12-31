@@ -7,7 +7,9 @@
 Connect **personal WeChat** to Claude, ChatGPT, Cursor, Muse, and OpenClaw.<br>
 Cloud Streamable HTTP (`https://chatapi.site/mcp`) with OAuth 2.1 — works on **Windows, macOS, Linux, and mobile** without keeping a desktop WeChat window open or granting screen-recording permissions.
 
-[Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs/mcp) · [China Supplier & n8n Guide](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide) · [Comparison](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
+[Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs) · [China Supplier & n8n Guide](https://chatapi.site/blog/en/china-supplier-wechat-mcp-n8n-guide) · [Comparison](https://chatapi.site/blog/en/personal-wechat-mcp-comparison) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
+
+<a href="https://cursor.com/en/install-mcp?name=chatapi-wechat&config=eyJ1cmwiOiJodHRwczovL2NoYXRhcGkuc2l0ZS9tY3AifQ%3D%3D"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add ChatAPI WeChat MCP server to Cursor" height="32" /></a>
 
 [![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
@@ -89,7 +91,8 @@ agy mcp add --transport http chatapi-wechat https://chatapi.site/mcp
 mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.gemini/config/skills/wechat/SKILL.md
 ```
 
-- **Web & mobile clients** (ChatGPT, Claude.ai, Muse, WorkBuddy, Cherry Studio, Dify): paste `https://chatapi.site/mcp` into your Connectors / MCP settings and complete OAuth 2.1 sign-in.
+- **Cursor IDE & Cursor Cloud Agents (`cursor.com/agents`)**: Click **Add to Cursor** above, or paste `https://chatapi.site/mcp` directly as a Remote MCP server (OAuth 2.1, zero local runtime; works with both Mainland and overseas WeChat accounts).
+- **Web & mobile clients** (Grok App, ChatGPT, Claude Mobile, Muse, WorkBuddy, Cherry Studio, Dify): paste `https://chatapi.site/mcp` into your Connectors / MCP settings and complete OAuth 2.1 sign-in. See the [Grok / Mobile MCP guide](https://chatapi.site/blog/en/grok-bot-personal-wechat-mcp-guide).
 
 <details>
 <summary><b>Option 3: Raw <code>mcpServers</code> JSON (Remote HTTP or Local stdio / npx)</b></summary>

@@ -7,7 +7,9 @@
 让 Claude、ChatGPT、Cursor、Muse、OpenClaw 等 AI 助手直接收发**个人微信**消息。<br>
 云端远程直连（`https://chatapi.site/mcp`），**Windows / macOS / Linux / 手机端通用**，不用本机开微信窗口，也不用给屏幕录制权限。
 
-[官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs/mcp) · [海外采购 / n8n 实战](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
+[官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs) · [海外采购 / n8n 实战](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
+
+<a href="https://cursor.com/en/install-mcp?name=chatapi-wechat&config=eyJ1cmwiOiJodHRwczovL2NoYXRhcGkuc2l0ZS9tY3AifQ%3D%3D"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add ChatAPI WeChat MCP server to Cursor" height="32" /></a>
 
 [![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
@@ -90,7 +92,8 @@ agy mcp add --transport http chatapi-wechat https://chatapi.site/mcp
 mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercontent.com/chatapi-site/wechat-mcp/main/plugins/chatapi-wechat/skills/wechat/SKILL.md -o ~/.gemini/config/skills/wechat/SKILL.md
 ```
 
-- **网页 / 手机端零代码客户端**（ChatGPT / Claude.ai / Muse / 腾讯 WorkBuddy / Cherry Studio / Dify）：在连接器设置里填入 `https://chatapi.site/mcp`，走一次浏览器 OAuth 2.1 登录就行。详细图文可以看 [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide)。
+- **Cursor IDE / Cursor Cloud Agents (`cursor.com/agents`)**：点击上方 **Add to Cursor** 一键安装，或在 MCP 设置中直接填入远程端点 `https://chatapi.site/mcp`（支持 OAuth 2.1，桌面端与云端/手机端 Agent 均可用，同时支持国内微信与海外版 WeChat）。
+- **网页 / 手机端零代码客户端**（Grok App / ChatGPT / Claude.ai / Muse / 腾讯 WorkBuddy / Cherry Studio / Dify）：在连接器设置里填入 `https://chatapi.site/mcp`，走一次浏览器 OAuth 2.1 登录就行。详细图文可以看 [Grok Bot 指南](https://chatapi.site/blog/grok-bot-personal-wechat-mcp-guide) 与 [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide)。
 
 <details>
 <summary><b>方式三：手动填 JSON（支持远程 HTTP 或本地 stdio / npx）</b></summary>
