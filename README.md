@@ -7,7 +7,7 @@
 让 Claude、ChatGPT、Cursor、Muse、OpenClaw 等 AI 助手直接收发**个人微信**消息。<br>
 云端远程直连（`https://chatapi.site/mcp`），**Windows / macOS / Linux / 手机端通用**，不用本机开微信窗口，也不用给屏幕录制权限。
 
-[官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs/mcp) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战教程](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
+[官网](https://chatapi.site) · [MCP 文档](https://chatapi.site/docs/mcp) · [海外采购 / n8n 实战](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide) · [方案对比](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Muse 5 步实战](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub 商店](https://lobehub.com/zh/mcp/chatapi-wechat-mcp)
 
 [![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
@@ -34,7 +34,24 @@
 - **查未读、总结群聊**：*“帮我看看今天哪些微信群未读最多，把需要我回复的列出来。”*（只读查看，不会把聊天悄悄标成已读）
 - **起草回复 / 群里 @ 人**：*“在项目群里 @小王 提醒下午三点开会，先给我看草稿，确认再发。”*
 - **看原图、收发文件**：*“看看刚才客户发来的那张截图写了什么，然后把生成的周报发到文件传输助手。”*
-- **实时推送（Webhook）**：新消息来了毫秒级推给 Dify、OpenClaw 或你自己的服务，不用死循环轮询。
+- **实时推送（Webhook）**：新消息来了毫秒级推给 n8n、Dify、OpenClaw 或你自己的服务，不用死循环轮询。
+- **海外对华供应链 & n8n 自动化模板**：直接内置可一键导入的 [n8n 中国供应商微信同步模板](./examples/n8n-china-supplier-wechat/README.md)（无需中国营业执照与企微资质，自动翻译工厂群、抽 MOQ/单价/交期并写入 Slack/Notion/Odoo）。
+
+---
+
+## 2026 个人微信接入 AI 方案快速对比
+
+| 维度 | **ChatAPI 云端个人微信 MCP** | **企业微信（WeCom）API** | **macOS 截屏 OCR（如 WeChat-MCP）** | **Windows 模拟点击（wxauto）** |
+| --- | --- | --- | --- | --- |
+| 支持个人微信好友与老群 | ✅ 完整支持 | ❌ 仅企业微信 | ✅ 仅本机登录号 | ✅ 仅本机登录号 |
+| 海外公司 / 无国内营业执照可用 | ✅ 纯手机扫码即可 | ❌ 需大陆企业主体认证 | ✅ 需常开 Mac | ✅ 需常开 Windows |
+| 支持系统与无头服务器 / 手机端 | ✅ Win / Mac / Linux / 手机全通用 | ✅ 全平台（仅企微） | ❌ 仅 macOS 亮屏桌面 | ❌ 仅 Windows 桌面 |
+| 合盖关电脑后 24h 在线 | ✅ 云端托管不断线 | ✅ 云端 | ❌ 锁屏/休眠即断 | ❌ 锁屏/休眠即断 |
+| 读未读群是否消红点 | ✅ 只读不消未读角标 | ⚠️ 仅企微内部 | ❌ 点开即标已读 | ❌ 点开即标已读 |
+| 原图 / 100MB 附件 / 实时 Webhook | ✅ 原生支持 + HMAC Webhook | ⚠️ 仅企微内部且有 5 秒超时 | ❌ 无原文件下载与 Webhook | ❌ 无真实 Webhook |
+| 系统录屏 / 辅助功能权限 | ✅ 零本地权限 | ✅ 无需 | ❌ 需交出系统录屏+辅助权限 | ⚠️ 依赖本机窗口焦点 |
+
+> 完整深度对比与各客户端图解（豆包工作 / Manus Cue / ChatGPT Dots / Grok Bot / Muse）见 [chatapi.site/blog](https://chatapi.site/blog)。
 
 ---
 
@@ -100,7 +117,7 @@ mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercont
       "command": "npx",
       "args": ["-y", "chatapi-wechat-mcp"],
       "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
+        "CHATAPI_API_KEY": "<YOUR_CHATAPI_API_KEY>"
       }
     }
   }
@@ -112,7 +129,7 @@ mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercont
 ```bash
 git clone https://github.com/chatapi-site/wechat-mcp.git
 cd wechat-mcp
-CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
+CHATAPI_API_KEY="<YOUR_CHATAPI_API_KEY>" node ./src/index.mjs
 ```
 
 </details>
@@ -198,7 +215,7 @@ CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
 ```bash
 # Docker stdio
 docker build -t chatapi-wechat-mcp .
-docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_key" chatapi-wechat-mcp
+docker run -i --rm -e CHATAPI_API_KEY="<YOUR_CHATAPI_API_KEY>" chatapi-wechat-mcp
 
 # 运行内置 Mock 端到端测试
 npm test

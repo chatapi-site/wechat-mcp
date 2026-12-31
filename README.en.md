@@ -7,7 +7,7 @@
 Connect **personal WeChat** to Claude, ChatGPT, Cursor, Muse, and OpenClaw.<br>
 Cloud Streamable HTTP (`https://chatapi.site/mcp`) with OAuth 2.1 — works on **Windows, macOS, Linux, and mobile** without keeping a desktop WeChat window open or granting screen-recording permissions.
 
-[Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs/mcp) · [Solution Comparison](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [Step-by-Step Guide](https://chatapi.site/blog/muse-personal-wechat-mcp-guide) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
+[Website](https://chatapi.site) · [MCP Docs](https://chatapi.site/docs/mcp) · [China Supplier & n8n Guide](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide) · [Comparison](https://chatapi.site/blog/personal-wechat-mcp-comparison) · [LobeHub](https://lobehub.com/mcp/chatapi-wechat-mcp)
 
 [![npm](https://img.shields.io/npm/v/chatapi-wechat-mcp?color=emerald)](https://www.npmjs.com/package/chatapi-wechat-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
@@ -34,7 +34,23 @@ Most local WeChat automation tools rely on macOS-only screen OCR or an unlocked 
 - **Triage unread chats & summarize groups**: *"Check which WeChat groups have the most unread messages today and pull out anything that needs my reply."* (Read-only — does not clear unread badges)
 - **Draft replies & group `@mentions`**: *"Draft a message in the project group @Alex about the 3 PM sync, and wait for my OK before sending."*
 - **Read original screenshots & send files**: *"Read the screenshot my client just sent, then send the finished PDF report to File Transfer."*
-- **Real-time webhooks**: Push incoming messages immediately to Dify, OpenClaw, or your own backend instead of polling.
+- **Real-time webhooks & n8n template**: Push incoming messages immediately to **n8n**, Dify, OpenClaw, or your ERP/CRM instead of polling. Includes a ready-to-import [n8n Chinese Supplier WeChat Sync Template](./examples/n8n-china-supplier-wechat/README.md) (translate Shenzhen/Yiwu factory groups, extract MOQ/price/lead time, sync into Slack, Notion, HubSpot, or Odoo — no Mainland China business license required).
+
+---
+
+## 2026 Personal WeChat AI & Automation Comparison
+
+| Capability | **ChatAPI Cloud MCP + Webhook** | **WeCom (Enterprise WeChat) API** | **Local macOS OCR (WeChat-MCP)** | **Windows RPA (`wxauto`)** |
+| --- | --- | --- | --- | --- |
+| Personal WeChat friends & existing groups | ✅ Full support | ❌ Enterprise WeCom only | ✅ Local signed-in account only | ✅ Local signed-in account only |
+| Works without a Mainland China business license | ✅ QR scan only | ❌ Requires Chinese entity verification | ✅ Needs dedicated Mac | ✅ Needs dedicated Windows PC |
+| Runs on Windows, macOS, Linux, Docker & mobile | ✅ All platforms | ✅ All platforms (WeCom only) | ❌ macOS unlocked desktop only | ❌ Windows desktop only |
+| Stays online 24/7 with laptop closed | ✅ Cloud-hosted | ✅ Cloud | ❌ Drops on sleep/lock | ❌ Drops on sleep/lock |
+| Read unread groups without clearing badges | ✅ Non-destructive reads | ⚠️ Internal WeCom only | ❌ Clicking marks read | ❌ Clicking marks read |
+| Lossless HD images, 100 MB files & HMAC webhooks | ✅ Native + signed webhooks | ⚠️ Internal only, 5s timeout | ❌ Screenshot OCR only | ❌ No real webhooks |
+| Local OS screen-recording / UI permissions | ✅ None | ✅ None | ❌ Screen Recording + Accessibility | ⚠️ Window focus hooks |
+
+> See the full bilingual guide for overseas hardware makers, Amazon/Mercado Libre sellers, and ops teams: [Connect Personal WeChat to Claude, Cursor & n8n for Chinese Suppliers](https://chatapi.site/blog/china-supplier-wechat-mcp-n8n-guide).
 
 ---
 
@@ -100,7 +116,7 @@ mkdir -p ~/.gemini/config/skills/wechat && curl -fsSL https://raw.githubusercont
       "command": "npx",
       "args": ["-y", "chatapi-wechat-mcp"],
       "env": {
-        "CHATAPI_API_KEY": "ck_live_your_key"
+        "CHATAPI_API_KEY": "<YOUR_CHATAPI_API_KEY>"
       }
     }
   }
@@ -112,7 +128,7 @@ Or run directly from source (zero runtime dependencies, Node.js >= 18):
 ```bash
 git clone https://github.com/chatapi-site/wechat-mcp.git
 cd wechat-mcp
-CHATAPI_API_KEY="ck_live_your_key" node ./src/index.mjs
+CHATAPI_API_KEY="<YOUR_CHATAPI_API_KEY>" node ./src/index.mjs
 ```
 
 </details>
@@ -154,7 +170,7 @@ The open-source stdio package implements **29 core WeChat tools** and **2 live r
 ```bash
 # Docker stdio
 docker build -t chatapi-wechat-mcp .
-docker run -i --rm -e CHATAPI_API_KEY="ck_live_your_key" chatapi-wechat-mcp
+docker run -i --rm -e CHATAPI_API_KEY="<YOUR_CHATAPI_API_KEY>" chatapi-wechat-mcp
 
 # End-to-end mock smoke tests
 npm test

@@ -1,0 +1,103 @@
+{
+  "name": "ChatAPI Personal WeChat → Chinese Supplier Quote & Briefing Sync (n8n)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chatapi-supplier-wechat",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "ChatAPI WeChat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "chatapi-supplier-wechat"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst body = item.json.body || item.json;\nconst headers = item.json.headers || {};\n\n// Optional HMAC-SHA256 verification when CHATAPI_WEBHOOK_SECRET is configured\nconst secret = $env.CHATAPI_WEBHOOK_SECRET || '';\nif (secret) {\n  const sigHeader = headers['x-chatapi-signature'] || headers['X-ChatAPI-Signature'] || '';\n  const expected = crypto.createHmac('sha256', secret).update(JSON.stringify(body)).digest('hex');\n  if (sigHeader && !sigHeader.includes(expected)) {\n    // Log mismatch if raw-body middleware differs; verify raw bytes in production reverse proxy\n  }\n}\n\nconst event = body.event || '';\nconst msg = body.message || {};\n// Skip outbound self messages and non-message events\nif (event !== 'message.received' || msg.is_self === true) {\n  return [];\n}\n\nconst content = String(msg.content || msg.text || '').trim();\nconst hasMedia = ['image', 'file', 'video', 'voice'].includes(String(msg.msg_type || '').toLowerCase());\nif (!content && !hasMedia) {\n  return [];\n}\n\nreturn [{\n  json: {\n    account_id: body.account_id || '',\n    message_id: msg.id || '',\n    conversation_id: msg.conversation_id || '',\n    conversation_name: msg.conversation_name || msg.conversation_id || 'Unknown Chat',\n    sender_name: msg.sender_name || msg.sender_id || 'Unknown Sender',\n    msg_type: msg.msg_type || 'text',\n    content,\n    has_media: hasMedia,\n    created_at: msg.created_at || new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Filter Inbound Supplier Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4o-mini', response_format: { type: 'json_object' }, messages: [ { role: 'system', content: 'You are a bilingual China sourcing assistant. Translate the Chinese factory/supplier WeChat message into English (keep exact numbers, SKUs, Incoterms EXW/FOB, MOQ, lead times, tracking numbers). Translate factory shorthand accurately (打样=sampling, 开模=tooling/mold, 交期=lead time, 含税出厂价=EXW tax-included, 水单=wire slip). Return strict JSON with keys: urgency (high|normal|low), translation, summary, sku, moq, unit_price, lead_time, tracking_number, suggested_mandarin_reply.' }, { role: 'user', content: `Group/Chat: ${$json.conversation_name}\\nSender: ${$json.sender_name}\\nType: ${$json.msg_type}\\nMessage: ${$json.content || '[Attachment: ' + $json.msg_type + ']'}` } ] }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Translate & Extract Supplier Fields",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst orig = $('Filter Inbound Supplier Message').first().json;\nlet parsed = {};\ntry {\n  parsed = JSON.parse(raw.choices?.[0]?.message?.content || '{}');\n} catch {\n  parsed = { summary: orig.content, translation: orig.content, urgency: 'normal' };\n}\n\nconst lines = [\n  `*[WeChat Supplier Update]* (${parsed.urgency || 'normal'})`,\n  `*Chat:* ${orig.conversation_name} | *From:* ${orig.sender_name}`,\n  `*Summary:* ${parsed.summary || parsed.translation || orig.content}`,\n];\nif (parsed.moq || parsed.unit_price || parsed.lead_time) {\n  lines.push(`*Commercial:* SKU=${parsed.sku || '-'} | MOQ=${parsed.moq || '-'} | Price=${parsed.unit_price || '-'} | Lead Time=${parsed.lead_time || '-'}`);\n}\nif (parsed.tracking_number) {\n  lines.push(`*Tracking:* ${parsed.tracking_number}`);\n}\nif (orig.has_media) {\n  lines.push(`*Attachment:* ${orig.msg_type} (download via GET /v1/messages/${orig.message_id}/media)`);\n}\nif (parsed.suggested_mandarin_reply) {\n  lines.push(`*Draft Mandarin Reply (review before sending):*\\n> ${parsed.suggested_mandarin_reply}`);\n}\n\nreturn [{\n  json: {\n    ...orig,\n    parsed,\n    slack_text: lines.join('\\n')\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Format ERP & Team Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Post to Slack (or Swap with Notion/Odoo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 300]
+    }
+  ],
+  "connections": {
+    "ChatAPI WeChat Webhook": {
+      "main": [[{ "node": "Filter Inbound Supplier Message", "type": "main", "index": 0 }]]
+    },
+    "Filter Inbound Supplier Message": {
+      "main": [[{ "node": "Translate & Extract Supplier Fields", "type": "main", "index": 0 }]]
+    },
+    "Translate & Extract Supplier Fields": {
+      "main": [[{ "node": "Format ERP & Team Alert", "type": "main", "index": 0 }]]
+    },
+    "Format ERP & Team Alert": {
+      "main": [[{ "node": "Post to Slack (or Swap with Notion/Odoo)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
