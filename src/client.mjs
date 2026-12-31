@@ -41,7 +41,7 @@ export function decodeBase64Input(input) {
 }
 
 export class ChatApiClient {
-  constructor({ apiKey, apiBase = DEFAULT_API_BASE, userAgent = 'chatapi-wechat-mcp/1.1.0', timeoutMs = DEFAULT_TIMEOUT_MS }) {
+  constructor({ apiKey, apiBase = DEFAULT_API_BASE, userAgent = 'chatapi-wechat-mcp/1.2.3', timeoutMs = DEFAULT_TIMEOUT_MS }) {
     this.apiKey = (apiKey || '').trim();
     this.apiBase = normalizeBaseUrl(apiBase);
     this.userAgent = userAgent;

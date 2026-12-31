@@ -1,13 +1,13 @@
 {
   "name": "chatapi-wechat",
   "displayName": "ChatAPI WeChat MCP",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Connect personal WeChat to AI agents via ChatAPI Remote MCP (https://chatapi.site/mcp, OAuth 2.1) across Windows, macOS, Linux, and mobile — read unread chats and group history, inspect original images and files, draft and send confirmed replies or @mentions, manage QR login, and subscribe to real-time webhooks without running a local desktop client.",
   "author": {
     "name": "ChatAPI",
     "url": "https://github.com/chatapi-site"
   },
-  "homepage": "https://chatapi.site/docs/mcp",
+  "homepage": "https://chatapi.site/docs",
   "repository": "https://github.com/chatapi-site/wechat-mcp",
   "license": "MIT",
   "icon": "assets/icon.png",

@@ -312,14 +312,26 @@ const TOOL_SPECS = [
     annotations: RO_ANNOTATIONS,
     handler: async (client, args) => {
       const id = reqStr(args, 'account_id');
+      const q = optStr(args, 'q');
       const limit = optInt(args, 'limit', 1, 200) ?? 50;
       const res = await client.requestJson('GET', `/v1/accounts/${enc(id)}/contacts`, {
-        query: { q: optStr(args, 'q'), refresh: optBool(args, 'refresh') },
+        query: { q, refresh: optBool(args, 'refresh') },
       });
-      if (Array.isArray(res?.items) && res.items.length > limit) {
-        return toolOk({ ...res, total: res.items.length, truncated: true, items: res.items.slice(0, limit) });
+      let items = Array.isArray(res?.items) ? res.items : [];
+      if (q) {
+        const needle = q.toLowerCase();
+        items = items.filter((c) =>
+          [c?.display_name, c?.nickname, c?.remark, c?.alias, c?.wxid, c?.contact_id, c?.id]
+            .some((v) => typeof v === 'string' && v.toLowerCase().includes(needle)),
+        );
       }
-      return toolOk(res);
+      return toolOk({
+        ...res,
+        count: items.length,
+        total: items.length,
+        truncated: items.length > limit,
+        items: items.slice(0, limit),
+      });
     },
   },
   {
@@ -445,16 +457,19 @@ const TOOL_SPECS = [
     annotations: RO_ANNOTATIONS,
     handler: async (client, args) => {
       const id = reqStr(args, 'account_id');
-      return toolOk(
-        await client.requestJson('GET', `/v1/accounts/${enc(id)}/messages`, {
-          query: {
-            conversation_id: optStr(args, 'conversation_id'),
-            before: optStr(args, 'before'),
-            direction: optStr(args, 'direction'),
-            limit: optInt(args, 'limit', 1, 200) ?? 50,
-          },
-        }),
-      );
+      const direction = optStr(args, 'direction');
+      const res = await client.requestJson('GET', `/v1/accounts/${enc(id)}/messages`, {
+        query: {
+          conversation_id: optStr(args, 'conversation_id'),
+          before: optStr(args, 'before'),
+          direction,
+          limit: optInt(args, 'limit', 1, 200) ?? 50,
+        },
+      });
+      if (direction && Array.isArray(res?.items)) {
+        return toolOk({ ...res, items: res.items.filter((m) => m?.direction === direction) });
+      }
+      return toolOk(res);
     },
   },
   {
@@ -468,7 +483,7 @@ const TOOL_SPECS = [
       properties: {
         account_id: { type: 'string', description: 'ChatAPI account ID' },
         message_id: { type: 'string', description: 'Target message ID' },
-        variant: { type: 'string', enum: ['full', 'preview'], default: 'full', description: 'Original full media or preview' },
+        variant: { type: 'string', enum: ['full', 'preview', 'thumb'], default: 'full', description: 'Original full media or preview/thumb' },
         include_inline_image: { type: 'boolean', default: true, description: 'Embed image bytes inline when <= 2 MiB' },
       },
       additionalProperties: false,
@@ -478,8 +493,9 @@ const TOOL_SPECS = [
       const id = reqStr(args, 'account_id');
       const mid = reqStr(args, 'message_id');
       const variant = optStr(args, 'variant') || 'full';
+      const apiVariant = variant === 'preview' ? 'thumb' : variant;
       const includeInline = optBool(args, 'include_inline_image') ?? true;
-      const media = await client.downloadMessageMedia(id, mid, { variant });
+      const media = await client.downloadMessageMedia(id, mid, { variant: apiVariant });
       const meta = {
         account_id: id,
         message_id: mid,
